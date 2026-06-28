@@ -1,9 +1,46 @@
 "use client"
 
-import { Activity, Volume2, VolumeX } from "lucide-react"
-import { ORACLE } from "@/lib/oracle-data"
+import { Activity, Volume2, VolumeX, Skull, FlaskConical } from "lucide-react"
+import { LENS, ORACLE } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
+
+function LensToggle() {
+  const { lens, setLens } = useOracle()
+  const opts = [
+    { key: "oracle" as const, label: "ORACLE", Icon: Skull },
+    { key: "lab" as const, label: "LAB", Icon: FlaskConical },
+  ]
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Display register"
+      className="flex items-center gap-1 rounded-md border border-panel-line bg-[oklch(0.18_0.014_256_/_70%)] p-1"
+    >
+      {opts.map(({ key, label, Icon }) => {
+        const active = lens === key
+        return (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setLens(key)}
+            className={cn(
+              "flex items-center gap-1.5 rounded px-2.5 py-1.5 transition-colors",
+              active
+                ? "bg-primary/20 text-primary shadow-[0_0_14px_oklch(0.55_0.2_25_/_35%)]"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" aria-hidden />
+            <span className="label-track text-[10px] font-bold">{label}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
@@ -17,7 +54,8 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 }
 
 export function OracleHeader() {
-  const { voiceOn, toggleVoice } = useOracle()
+  const { voiceOn, toggleVoice, lens } = useOracle()
+  const copy = LENS[lens]
 
   return (
     <header className="relative overflow-hidden rounded-lg border border-panel-line">
@@ -34,9 +72,7 @@ export function OracleHeader() {
           <h1 className="heading-track text-4xl font-black tracking-[0.06em] text-foreground drop-shadow-[0_2px_10px_oklch(0_0_0)] md:text-5xl">
             CURZE ORACLE
           </h1>
-          <p className="label-track mt-1 text-[11px] font-semibold text-primary">
-            World Model · Predicts Next States
-          </p>
+          <p className="label-track mt-1 text-[11px] font-semibold text-primary">{copy.subtitle}</p>
         </div>
 
         <div className="flex items-stretch">
@@ -52,7 +88,8 @@ export function OracleHeader() {
             </div>
           </div>
 
-          <div className="flex items-center pl-3">
+          <div className="flex items-center gap-2 pl-3">
+            <LensToggle />
             <button
               type="button"
               onClick={toggleVoice}

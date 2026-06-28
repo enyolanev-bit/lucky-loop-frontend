@@ -48,7 +48,9 @@ export type LogLine = {
 export type Verdict = {
   state: "BLOCKED" | "CONFIRMED"
   title: string
+  titleLab: string
   reason: string
+  reasonLab: string
   effect: number
   noise: number
 }
@@ -199,8 +201,11 @@ const RUN: Run = {
   verdict: {
     state: "BLOCKED",
     title: "CLAIM BLOCKED",
+    titleLab: "NO SIGNIFICANT DIFFERENCE",
     reason:
       "Best mean at C=0.1 — but a single split is an omen, not a truth. No robust best-model claim is allowed.",
+    reasonLab:
+      "Best mean accuracy at C=0.1, but the observed effect (0.021) is smaller than the across-seed std (0.028). On a single split this is within noise — no best-model claim is supported.",
     effect: 0.021,
     noise: 0.028,
   },
@@ -261,3 +266,48 @@ export async function getRun(): Promise<Run> {
 }
 
 export const NAV = ["QUERY", "PIPELINE", "PAPERS", "TRACES", "STATES", "VERDICT"] as const
+
+// ---------------------------------------------------------------------------
+// Two registers over the SAME data. "oracle" = grim/prophetic flavour.
+// "lab" = sober statistical language a real ML lab would accept.
+export type Lens = "oracle" | "lab"
+
+export const LENS: Record<
+  Lens,
+  {
+    subtitle: string
+    intro: string
+    probLabel: string
+    accLabel: string
+    runIdle: string
+    runBusy: string
+    tags: { top: string; anomaly: string; low: string }
+    effectWord: string
+    noiseWord: string
+  }
+> = {
+  oracle: {
+    subtitle: "World Model · Predicts Next States",
+    intro:
+      "The world model forecasts experiment outcomes before compute. The verifier gates every claim after the real run.",
+    probLabel: "Prob",
+    accLabel: "acc",
+    runIdle: "RUN",
+    runBusy: "DIVINING",
+    tags: { top: "TOP OUTCOME", anomaly: "ANOMALY", low: "LOW CONFIDENCE" },
+    effectWord: "effect",
+    noiseWord: "seed noise",
+  },
+  lab: {
+    subtitle: "World Model · Predicts experiment outcomes before compute",
+    intro:
+      "Policy scores (softmax, T=0.20) rank candidate pipelines before compute. CV accuracy reported as repeated 5-fold mean with 95% CI. Every claim is gated by an effect-vs-noise verifier.",
+    probLabel: "policy p",
+    accLabel: "CV acc 95% CI",
+    runIdle: "RUN",
+    runBusy: "RUNNING",
+    tags: { top: "BEST CANDIDATE", anomaly: "OFF-POLICY", low: "LOW CONFIDENCE" },
+    effectWord: "Δacc",
+    noiseWord: "seed std",
+  },
+}

@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { Database, ShieldAlert, Crown, Zap, Loader2 } from "lucide-react"
-import type { Prediction } from "@/lib/oracle-data"
+import { LENS, type Prediction } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
 
@@ -18,9 +18,12 @@ function ProbBar({ value }: { value: number }) {
 }
 
 function PredictionCard({ p }: { p: Prediction }) {
+  const { lens } = useOracle()
+  const copy = LENS[lens]
   const tone = p.tag?.tone
   const isAnomaly = tone === "anomaly"
   const isTop = tone === "top"
+  const tagLabel = isTop ? copy.tags.top : isAnomaly ? copy.tags.anomaly : copy.tags.low
   return (
     <div
       className={cn(
@@ -38,14 +41,14 @@ function PredictionCard({ p }: { p: Prediction }) {
             <p className="font-mono text-[10px] text-muted-foreground">{p.id}</p>
           </div>
           <div className="text-right">
-            <p className="label-track text-[8px] text-muted-foreground">Prob</p>
+            <p className="label-track text-[8px] text-muted-foreground">{copy.probLabel}</p>
             <p className="heading-track text-lg font-black leading-none text-foreground">{p.probability.toFixed(2)}</p>
           </div>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="rounded-sm border border-steel/50 bg-steel/10 px-1.5 py-0.5 font-mono text-[10px] text-steel">
-              acc {p.accLow.toFixed(2)}–{p.accHigh.toFixed(2)}
+              {copy.accLabel} {p.accLow.toFixed(2)}–{p.accHigh.toFixed(2)}
             </span>
             {p.tag && (
               <span
@@ -58,7 +61,7 @@ function PredictionCard({ p }: { p: Prediction }) {
               >
                 {isAnomaly && <ShieldAlert className="h-2.5 w-2.5" aria-hidden />}
                 {isTop && <Crown className="h-2.5 w-2.5" aria-hidden />}
-                {p.tag.label}
+                {tagLabel}
               </span>
             )}
           </div>
@@ -70,8 +73,10 @@ function PredictionCard({ p }: { p: Prediction }) {
 }
 
 export function PredictBoard() {
-  const { run, query, setQuery, start, running } = useOracle()
+  const { run, query, setQuery, start, running, lens } = useOracle()
   const { currentState, predictions, verdict } = run
+  const copy = LENS[lens]
+  const isLab = lens === "lab"
 
   return (
     <section className="flex flex-col gap-4">
@@ -101,8 +106,7 @@ export function PredictBoard() {
             </div>
           </div>
           <p className="rounded-md border border-panel-line bg-[oklch(0.16_0.013_256_/_70%)] px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
-            The world model forecasts experiment outcomes <span className="text-gold">before compute</span>. The
-            verifier gates every claim after the real run.
+            {copy.intro}
           </p>
         </div>
 
@@ -129,21 +133,42 @@ export function PredictBoard() {
       </div>
 
       {/* verdict */}
-      <div className="relative overflow-hidden rounded-lg border border-primary/50 bg-[oklch(0.2_0.04_25_/_55%)] shadow-[inset_0_0_40px_oklch(0.4_0.18_25_/_25%)]">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-lg border",
+          isLab
+            ? "border-warn/40 bg-[oklch(0.18_0.02_70_/_50%)]"
+            : "border-primary/50 bg-[oklch(0.2_0.04_25_/_55%)] shadow-[inset_0_0_40px_oklch(0.4_0.18_25_/_25%)]",
+        )}
+      >
         <div className="flex flex-col items-center gap-1 px-6 py-4 text-center">
           <div className="flex items-center gap-3">
-            <span className="label-track rounded-sm border border-primary/70 bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+            <span
+              className={cn(
+                "label-track rounded-sm border px-2 py-0.5 text-[10px] font-bold",
+                isLab ? "border-warn/60 bg-warn/15 text-warn" : "border-primary/70 bg-primary/20 text-primary",
+              )}
+            >
               VERDICT
             </span>
-            <h3 className="heading-track text-2xl font-black tracking-wide text-primary drop-shadow-[0_0_14px_oklch(0.55_0.2_25_/_60%)] md:text-[26px]">
-              {verdict.title}
+            <h3
+              className={cn(
+                "heading-track font-black tracking-wide",
+                isLab
+                  ? "text-lg text-warn md:text-xl"
+                  : "text-2xl text-primary drop-shadow-[0_0_14px_oklch(0.55_0.2_25_/_60%)] md:text-[26px]",
+              )}
+            >
+              {isLab ? verdict.titleLab : verdict.title}
             </h3>
           </div>
           <p className="font-mono text-[13px] text-foreground/90">
-            effect <span className="text-primary">{verdict.effect.toFixed(3)}</span> {"<"} seed noise{" "}
+            {copy.effectWord} <span className="text-primary">{verdict.effect.toFixed(3)}</span> {"<"} {copy.noiseWord}{" "}
             <span className="text-gold">{verdict.noise.toFixed(3)}</span>
           </p>
-          <p className="text-sm italic text-foreground/75">{verdict.reason}</p>
+          <p className={cn("text-sm text-foreground/75", isLab ? "max-w-2xl" : "italic")}>
+            {isLab ? verdict.reasonLab : verdict.reason}
+          </p>
         </div>
       </div>
 
@@ -158,8 +183,12 @@ export function PredictBoard() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ask the Oracle…  (e.g. best model for breast_cancer?)"
-          aria-label="Ask the Oracle"
+          placeholder={
+            isLab
+              ? "Query the world model…  (e.g. best model for breast_cancer?)"
+              : "Ask the Oracle…  (e.g. best model for breast_cancer?)"
+          }
+          aria-label={isLab ? "Query the world model" : "Ask the Oracle"}
           className="flex-1 bg-transparent px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <button
@@ -168,7 +197,7 @@ export function PredictBoard() {
           className="flex h-11 items-center gap-2 rounded-md border border-primary/60 bg-primary/20 px-4 font-bold text-primary transition-colors hover:bg-primary/30 disabled:opacity-60"
         >
           {running ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Zap className="h-5 w-5" aria-hidden />}
-          <span className="label-track text-xs">{running ? "DIVINING" : "RUN"}</span>
+          <span className="label-track text-xs">{running ? copy.runBusy : copy.runIdle}</span>
         </button>
       </form>
     </section>
