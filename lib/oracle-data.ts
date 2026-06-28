@@ -1,147 +1,261 @@
+// ============================================================================
+// CURZE ORACLE — data layer
+// Single async getRun() returns the full run (steps / predictions / verdict /
+// papers / traces / diffs / findings). Defaults to embedded data so the UI works
+// offline; swap the body for a `fetch("/api/run")` later without touching the UI.
+// ============================================================================
+
 export const ORACLE = {
-  model: "NIGHTFALL v2.7",
+  model: "Qwen-AgentWorld-35B-A3B",
   mode: "PREDICT",
   status: "AWAKE",
-  user: "NIGHT HAUNTER",
-  clearance: "DREAD",
-  queryId: "Q_20250524_134711_7C1A9F2B",
-  tokens: "18,742",
   context: "128K",
-  horizon: "3 STEPS",
-  temperature: "0.20",
-  motto: "THE FUTURE IS A CRIME.",
+  repo: "github.com/enyolanev-bit/lucky-loop",
+  currentStateId: "s_7C1A92F",
+  dataset: "breast_cancer",
+  motto: "NO MERCY. ONLY EVIDENCE.",
+  railFooter: "VERIFY BEFORE CLAIM",
 } as const
 
-export const CURRENT_STATE = {
-  id: "S_7C1A9F2B",
-  timestamp: "2025-05-24 13:47:11",
-  context: "User question ingested and sources retrieved.",
-} as const
-
-export type Outcome = {
+export type Prediction = {
   rank: number
   id: string
+  config: string
+  accLow: number
+  accHigh: number
   probability: number
-  tag: { label: string; tone: "anomaly" | "low" }
-  cause: string
-  art: string
+  tag?: { label: string; tone: "anomaly" | "low" }
 }
 
-export const OUTCOMES: Outcome[] = [
-  {
-    rank: 1,
-    id: "S_7C1AA3D1",
-    probability: 0.62,
-    tag: { label: "ANOMALY", tone: "anomaly" },
-    cause: "Structural Collapse",
-    art: "from-[oklch(0.3_0.04_25)] to-[oklch(0.18_0.02_256)]",
-  },
-  {
-    rank: 2,
-    id: "S_7C1AB7E9",
-    probability: 0.24,
-    tag: { label: "ANOMALY", tone: "anomaly" },
-    cause: "Civic Unrest",
-    art: "from-[oklch(0.28_0.03_60)] to-[oklch(0.18_0.02_256)]",
-  },
-  {
-    rank: 3,
-    id: "S_7C1AC4F6",
-    probability: 0.14,
-    tag: { label: "LOW CONFIDENCE", tone: "low" },
-    cause: "Data Sparse",
-    art: "from-[oklch(0.3_0.04_235)] to-[oklch(0.18_0.02_256)]",
-  },
-]
-
-export const VERDICT = {
-  title: "SUFFERING IS INEVITABLE.",
-  subtitle: "The path ahead bleeds. Resistance is a prelude to ruin.",
-} as const
+export type StepStatus = "QUEUED" | "RUNNING" | "DONE"
 
 export type PipelineStep = {
-  n: number
+  key: string
   title: string
   detail: string
-  status: "RUNNING" | "DONE" | "QUEUED"
+  // line spoken aloud when this step runs (Web Speech API)
+  speak: string
+  // log lines streamed when this step runs
+  log: LogLine[]
 }
 
-export const PIPELINE: PipelineStep[] = [
-  { n: 1, title: "SCOUT WEB", detail: "Searching sources...", status: "RUNNING" },
-  { n: 2, title: "FETCH PAPERS", detail: "23/23 fetched", status: "DONE" },
-  { n: 3, title: "EXTRACT CLAIMS", detail: "412 claims extracted", status: "DONE" },
-  { n: 4, title: "CROSS-CHECK", detail: "387/412 verified", status: "RUNNING" },
-  { n: 5, title: "CLEAN TRACE", detail: "Building provenance...", status: "QUEUED" },
-  { n: 6, title: "FEED MODEL", detail: "Queue position: 1", status: "QUEUED" },
-]
+export type LogLine = {
+  tag: string
+  text: string
+  tone?: "info" | "ok" | "miss" | "alert"
+}
 
-export type LogLine = { time: string; tag: string; text: string; alert?: boolean }
+export type Verdict = {
+  state: "BLOCKED" | "CONFIRMED"
+  title: string
+  reason: string
+  effect: number
+  noise: number
+}
 
-export const LOG: LogLine[] = [
-  { time: "13:47:09", tag: "SCOUT", text: "Found 142 sources" },
-  { time: "13:47:12", tag: "FETCH", text: "arXiv:2505.12345 downloaded" },
-  { time: "13:47:13", tag: "FETCH", text: "doi:10.1007/s11432-024-09876-5" },
-  { time: "13:47:15", tag: "EXTRACT", text: "19 claims from s11432-024..." },
-  { time: "13:47:18", tag: "CROSS", text: "Claim 289 verified" },
-  { time: "13:47:20", tag: "SCOUT", text: "Expanding search frontier..." },
-  { time: "13:47:21", tag: "ANOMALY", text: "Conflict spike detected", alert: true },
-]
+export type Paper = {
+  title: string
+  authors: string
+  ref: string
+  url: string
+}
 
-export const PAPERS = [
-  {
-    title: "Causal World Models for Long-Horizon Control",
-    authors: "Hafner, Danijar, et al.  ·  ICML 2024",
-    ref: "arXiv:2401.01234",
-  },
-  {
-    title: "Towards Reliable State Prediction in Non-Stationary Environments",
-    authors: "Raghu, Maithra et al.  ·  NeurIPS 2023",
-    ref: "doi:10.5555/3610613610",
-  },
-  {
-    title: "Uncertainty Quantification in World Models via Ensembles",
-    authors: "Amos, Brandon et al.  ·  ICML 2023",
-    ref: "arXiv:2302.12345",
-  },
-]
+export type Trace = { time: string; source: string; event: string }
 
-export const TRACES = [
-  { time: "13:47:18", source: "arXiv:2505.12345", event: "Extracted 24 claims" },
-  { time: "13:47:16", source: "doi:10.1007/s11432-024-09876-5", event: "Extracted 19 claims" },
-  { time: "13:47:14", source: "pubmed:39912345", event: "Extracted 12 claims" },
-  { time: "13:47:12", source: "arXiv:2401.01234", event: "Extracted 27 claims" },
-  { time: "13:47:10", source: "www.nature.com/nnano", event: "Extracted 31 claims" },
-]
+export type Diff = {
+  step: string
+  before: number
+  after: number
+  delta: number
+}
 
-export const DIFFS = [
-  {
-    transition: "S_7C1A9F2B → S_7C1AA3D1",
-    before: { stability: 0.71, order: 0.65 },
-    after: { stability: 0.17, order: 0.21 },
-    delta: { stability: -0.54, order: -0.44 },
-    conf: 0.62,
-  },
-  {
-    transition: "S_7C1A9F2B → S_7C1AB7E9",
-    before: { stability: 0.71, order: 0.65 },
-    after: { stability: 0.38, order: 0.42 },
-    delta: { stability: -0.33, order: -0.23 },
-    conf: 0.24,
-  },
-  {
-    transition: "S_7C1A9F2B → S_7C1AC4F6",
-    before: { stability: 0.71, order: 0.65 },
-    after: { stability: 0.29, order: 0.31 },
-    delta: { stability: -0.42, order: -0.34 },
-    conf: 0.14,
-  },
-]
+export type Finding = { stat: string; label: string }
 
-export const NAV = [
-  { key: "QUERY", icon: "skull" },
-  { key: "GOONS", icon: "skulls" },
-  { key: "PAPERS", icon: "scroll" },
-  { key: "TRACES", icon: "target" },
-  { key: "STATES", icon: "compass" },
-  { key: "VERDICT", icon: "skull-crown" },
-] as const
+export type Run = {
+  currentState: { id: string; dataset: string; context: string }
+  predictions: Prediction[]
+  pipeline: PipelineStep[]
+  verdict: Verdict
+  papers: Paper[]
+  traces: Trace[]
+  diffs: Diff[]
+  findings: Finding[]
+}
+
+// ---------------------------------------------------------------------------
+
+const RUN: Run = {
+  currentState: {
+    id: "s_7C1A92F",
+    dataset: "breast_cancer",
+    context: "Sources ingested · 4 papers · 87 claims extracted",
+  },
+  predictions: [
+    {
+      rank: 1,
+      id: "s_7C1AA3D1",
+      config: "logistic_regression + scale",
+      accLow: 0.95,
+      accHigh: 0.97,
+      probability: 0.62,
+    },
+    {
+      rank: 2,
+      id: "s_7C1AB7E9",
+      config: "random_forest",
+      accLow: 0.93,
+      accHigh: 0.96,
+      probability: 0.24,
+      tag: { label: "ANOMALY", tone: "anomaly" },
+    },
+    {
+      rank: 3,
+      id: "s_7C1AC4F6",
+      config: "svc (rbf)",
+      accLow: 0.9,
+      accHigh: 0.94,
+      probability: 0.14,
+      tag: { label: "LOW CONFIDENCE", tone: "low" },
+    },
+  ],
+  pipeline: [
+    {
+      key: "scout",
+      title: "SCOUT arXiv",
+      detail: "Crawl recent papers",
+      speak: "Scouting arXiv for relevant world-model and agent papers.",
+      log: [
+        { tag: "SCOUT", text: "querying arXiv cs.LG + cs.AI ..." },
+        { tag: "SCOUT", text: "142 candidates → 4 relevant" },
+      ],
+    },
+    {
+      key: "fetch",
+      title: "FETCH PAPERS",
+      detail: "Download PDFs",
+      speak: "Fetching candidate papers.",
+      log: [
+        { tag: "FETCH", text: "arXiv:2606.24597 Qwen-AgentWorld" },
+        { tag: "FETCH", text: "arXiv:2408.06292 The AI Scientist", tone: "ok" },
+      ],
+    },
+    {
+      key: "extract",
+      title: "EXTRACT CLAIMS",
+      detail: "Parse method + metrics",
+      speak: "Extracting structured claims and baselines.",
+      log: [
+        { tag: "EXTRACT", text: "87 claims · 31 with metrics" },
+        { tag: "EXTRACT", text: "baseline acc ~0.95 on breast_cancer" },
+      ],
+    },
+    {
+      key: "predict",
+      title: "PREDICT",
+      detail: "Qwen-AgentWorld · before compute",
+      speak:
+        "Oracle predicts logistic regression with scaling reaches accuracy zero point nine five to zero point nine seven, before any compute.",
+      log: [
+        { tag: "PREDICT", text: "logreg+scale → acc 0.95–0.97 · p=0.62" },
+        { tag: "PREDICT", text: "random_forest → 0.93–0.96 · p=0.24" },
+      ],
+    },
+    {
+      key: "run",
+      title: "RUN EXPERIMENT",
+      detail: "real sklearn · 5-fold CV",
+      speak:
+        "Running the real experiment. Logistic regression scaled scores zero point nine seven nine. Prophecy fulfilled.",
+      log: [
+        { tag: "RUN", text: "sklearn fit · StandardScaler + LogReg" },
+        { tag: "RUN", text: "logreg 0.951 → scaled 0.979 (+0.028)", tone: "ok" },
+        { tag: "RUN", text: "tune C=1.0 → 0.986 (+0.007)", tone: "ok" },
+      ],
+    },
+    {
+      key: "cross",
+      title: "CROSS-CHECK",
+      detail: "verifier · effect vs noise",
+      speak:
+        "Verifier compares effect to seed noise. Effect zero point zero two one is below noise zero point zero two eight.",
+      log: [
+        { tag: "CROSS", text: "effect=0.021 vs seed_noise=0.028" },
+        { tag: "CROSS", text: "single split — not significant", tone: "miss" },
+      ],
+    },
+    {
+      key: "report",
+      title: "REPORT",
+      detail: "verdict + provenance",
+      speak:
+        "Verdict: claim blocked. The effect lies within noise. A single split is an omen, not a truth.",
+      log: [
+        { tag: "VERDICT", text: "CLAIM BLOCKED — effect < seed noise", tone: "alert" },
+        { tag: "REPORT", text: "provenance written · 5 traces CLEAN", tone: "ok" },
+      ],
+    },
+  ],
+  verdict: {
+    state: "BLOCKED",
+    title: "CLAIM BLOCKED",
+    reason: "A single split is an omen, not a truth.",
+    effect: 0.021,
+    noise: 0.028,
+  },
+  papers: [
+    {
+      title: "Qwen-AgentWorld: Language World Models for General Agents",
+      authors: "Qwen Team · 2026",
+      ref: "arXiv:2606.24597",
+      url: "https://arxiv.org/abs/2606.24597",
+    },
+    {
+      title: "The AI Scientist: Fully Automated Open-Ended Scientific Discovery",
+      authors: "Lu, Chris et al. · 2024",
+      ref: "arXiv:2408.06292",
+      url: "https://arxiv.org/abs/2408.06292",
+    },
+    {
+      title: "Agent Laboratory: Using LLM Agents as Research Assistants",
+      authors: "Schmidgall, Samuel et al. · 2025",
+      ref: "arXiv:2501.04227",
+      url: "https://arxiv.org/abs/2501.04227",
+    },
+    {
+      title: "MLE-bench: Evaluating ML Agents on Machine Learning Engineering",
+      authors: "Chan, Jun Shern et al. · 2024",
+      ref: "arXiv:2410.07095",
+      url: "https://arxiv.org/abs/2410.07095",
+    },
+  ],
+  traces: [
+    { time: "13:47:18", source: "arXiv:2606.24597", event: "Extracted 31 claims" },
+    { time: "13:47:16", source: "arXiv:2408.06292", event: "Extracted 24 claims" },
+    { time: "13:47:14", source: "arXiv:2501.04227", event: "Extracted 19 claims" },
+    { time: "13:47:12", source: "arXiv:2410.07095", event: "Extracted 13 claims" },
+    { time: "13:47:10", source: "sklearn:breast_cancer", event: "Loaded 569×30" },
+  ],
+  diffs: [
+    { step: "logreg (raw)", before: 0.951, after: 0.951, delta: 0.0 },
+    { step: "+ StandardScaler", before: 0.951, after: 0.979, delta: 0.028 },
+    { step: "tune C=1.0", before: 0.979, after: 0.986, delta: 0.007 },
+  ],
+  findings: [
+    { stat: "+53.8% / −45%", label: "compute saved on familiar regimes / lost on novel — the oracle helps only where calibrated" },
+    { stat: "48.3% → 92.6%", label: "post-training: Qwen3-0.6B prediction accuracy (+44 pts)" },
+    { stat: "r = 0.45", label: "calibration → compute saved, causal · 95% CI [0.28, 0.63]" },
+    { stat: "28.6%", label: "live world-model interval coverage — overconfident, so the verifier gates every claim" },
+  ],
+}
+
+/**
+ * getRun — the single seam between UI and backend.
+ * Default: embedded data. To go live, replace the body with:
+ *   const res = await fetch("/api/run", { cache: "no-store" })
+ *   return (await res.json()) as Run
+ */
+export async function getRun(): Promise<Run> {
+  return RUN
+}
+
+export const NAV = ["QUERY", "PIPELINE", "PAPERS", "TRACES", "STATES", "VERDICT"] as const

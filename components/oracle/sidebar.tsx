@@ -1,16 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { Skull, Scroll, Target, Compass, Crosshair, Zap } from "lucide-react"
+import { Skull, Scroll, Target, Compass, Workflow, ShieldCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const ITEMS = [
   { key: "QUERY", Icon: Skull },
-  { key: "GOONS", Icon: Crosshair },
+  { key: "PIPELINE", Icon: Workflow },
   { key: "PAPERS", Icon: Scroll },
   { key: "TRACES", Icon: Target },
   { key: "STATES", Icon: Compass },
-  { key: "VERDICT", Icon: Skull },
+  { key: "VERDICT", Icon: ShieldCheck },
 ]
 
 export function Sidebar() {
@@ -51,16 +51,13 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-2 flex flex-col items-center gap-1 border-t border-panel-line px-2 pt-4 text-center">
-        <Zap className="h-5 w-5 text-gold" aria-hidden />
-        <p className="heading-track text-[10px] font-bold leading-tight text-foreground">
-          NIGHT IS
+        <ShieldCheck className="h-5 w-5 text-gold" aria-hidden />
+        <p className="label-track text-[8px] font-bold leading-tight text-primary">
+          VERIFY
           <br />
-          ETERNAL
-        </p>
-        <p className="label-track mt-1 text-[8px] font-semibold leading-tight text-primary">
-          No mercy.
+          BEFORE
           <br />
-          Only truth.
+          CLAIM
         </p>
       </div>
     </aside>
