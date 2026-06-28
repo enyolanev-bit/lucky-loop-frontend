@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { Database, ShieldAlert, Zap, Loader2 } from "lucide-react"
+import { Database, ShieldAlert, Crown, Zap, Loader2 } from "lucide-react"
 import type { Prediction } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
@@ -18,9 +18,16 @@ function ProbBar({ value }: { value: number }) {
 }
 
 function PredictionCard({ p }: { p: Prediction }) {
-  const isAnomaly = p.tag?.tone === "anomaly"
+  const tone = p.tag?.tone
+  const isAnomaly = tone === "anomaly"
+  const isTop = tone === "top"
   return (
-    <div className="group relative flex items-center gap-3 rounded-lg border border-panel-line bg-[oklch(0.19_0.013_256_/_85%)] p-3 transition-colors hover:border-primary/50">
+    <div
+      className={cn(
+        "group relative flex items-center gap-3 rounded-lg border bg-[oklch(0.19_0.013_256_/_85%)] p-3 transition-colors hover:border-primary/50",
+        isTop ? "border-gold/60 shadow-[inset_0_0_24px_oklch(0.7_0.12_85_/_12%)]" : "border-panel-line",
+      )}
+    >
       <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/60 font-mono text-xs font-bold text-gold">
         {p.rank}
       </div>
@@ -44,12 +51,13 @@ function PredictionCard({ p }: { p: Prediction }) {
               <span
                 className={cn(
                   "label-track flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[8px] font-bold",
-                  isAnomaly
-                    ? "border-primary/60 bg-primary/15 text-primary"
-                    : "border-warn/60 bg-warn/10 text-warn",
+                  isAnomaly && "border-primary/60 bg-primary/15 text-primary",
+                  isTop && "border-gold/70 bg-gold/15 text-gold",
+                  !isAnomaly && !isTop && "border-warn/60 bg-warn/10 text-warn",
                 )}
               >
                 {isAnomaly && <ShieldAlert className="h-2.5 w-2.5" aria-hidden />}
+                {isTop && <Crown className="h-2.5 w-2.5" aria-hidden />}
                 {p.tag.label}
               </span>
             )}

@@ -24,7 +24,7 @@ export type Prediction = {
   accLow: number
   accHigh: number
   probability: number
-  tag?: { label: string; tone: "anomaly" | "low" }
+  tag?: { label: string; tone: "anomaly" | "low" | "top" }
 }
 
 export type StepStatus = "QUEUED" | "RUNNING" | "DONE"
@@ -98,6 +98,7 @@ const RUN: Run = {
       accLow: 0.95,
       accHigh: 0.97,
       probability: 0.62,
+      tag: { label: "TOP OUTCOME", tone: "top" },
     },
     {
       rank: 2,
@@ -198,7 +199,8 @@ const RUN: Run = {
   verdict: {
     state: "BLOCKED",
     title: "CLAIM BLOCKED",
-    reason: "A single split is an omen, not a truth.",
+    reason:
+      "Best mean at C=0.1 — but a single split is an omen, not a truth. No robust best-model claim is allowed.",
     effect: 0.021,
     noise: 0.028,
   },
