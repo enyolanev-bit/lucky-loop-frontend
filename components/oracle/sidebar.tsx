@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
 import { Skull, Scroll, Target, Compass, Workflow, ShieldCheck } from "lucide-react"
+import type { NavKey } from "@/lib/oracle-data"
+import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
 
-const ITEMS = [
+const ITEMS: { key: NavKey; Icon: typeof Skull }[] = [
   { key: "QUERY", Icon: Skull },
   { key: "PIPELINE", Icon: Workflow },
   { key: "PAPERS", Icon: Scroll },
@@ -14,7 +15,8 @@ const ITEMS = [
 ]
 
 export function Sidebar() {
-  const [active, setActive] = useState("QUERY")
+  const { view, setView } = useOracle()
+  const active = view
 
   return (
     <aside className="flex w-[88px] shrink-0 flex-col items-center gap-1 border-r border-panel-line bg-[oklch(0.14_0.012_256_/_70%)] py-4">
@@ -29,7 +31,7 @@ export function Sidebar() {
             <button
               key={key}
               type="button"
-              onClick={() => setActive(key)}
+              onClick={() => setView(key)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "group relative flex w-full flex-col items-center gap-1 py-3 transition-colors",

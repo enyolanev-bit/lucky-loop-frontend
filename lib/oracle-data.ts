@@ -267,6 +267,42 @@ export async function getRun(): Promise<Run> {
 
 export const NAV = ["QUERY", "PIPELINE", "PAPERS", "TRACES", "STATES", "VERDICT"] as const
 
+export type NavKey = (typeof NAV)[number]
+
+// Each nav view maps to a stage of the Track 3 research loop.
+export const VIEW_META: Record<NavKey, { title: string; stage: string; blurb: string }> = {
+  QUERY: {
+    title: "Query",
+    stage: "Command",
+    blurb: "Ask the world model. It forecasts experiment outcomes before compute and runs the loop.",
+  },
+  PIPELINE: {
+    title: "Pipeline",
+    stage: "Autonomous loop",
+    blurb: "Literature → Predict → Run → Verify → Report. The agent drives every step and streams its log.",
+  },
+  PAPERS: {
+    title: "Papers",
+    stage: "Literature review",
+    blurb: "Sources crawled from arXiv, fetched, and parsed into structured claims with provenance.",
+  },
+  TRACES: {
+    title: "Traces",
+    stage: "Provenance",
+    blurb: "Every extracted claim and experiment result is traced back to a verifiable source.",
+  },
+  STATES: {
+    title: "State Diffs",
+    stage: "Experiment analysis",
+    blurb: "How each pipeline transform moved measured accuracy — the real numbers behind the verdict.",
+  },
+  VERDICT: {
+    title: "Verdict",
+    stage: "Report",
+    blurb: "The deterministic verifier gates the final claim: no result survives unless it beats seed noise.",
+  },
+}
+
 // ---------------------------------------------------------------------------
 // Two registers over the SAME data. "oracle" = grim/prophetic flavour.
 // "lab" = sober statistical language a real ML lab would accept.

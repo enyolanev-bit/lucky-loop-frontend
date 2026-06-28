@@ -1,10 +1,82 @@
 "use client"
 
 import type React from "react"
-import { Database, ShieldAlert, Crown, Zap, Loader2 } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Database, ShieldAlert, Crown, Zap, Loader2, Mic, MicOff } from "lucide-react"
 import { LENS, type Prediction } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
+
+/** Voice-first input — Web Speech API (SpeechRecognition). Chrome/Edge. */
+function MicButton({ onText }: { onText: (t: string) => void }) {
+  const [listening, setListening] = useState(false)
+  const [supported, setSupported] = useState(true)
+  const recRef = useRef<any>(null)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SR) {
+      setSupported(false)
+      return
+    }
+    const rec = new SR()
+    rec.lang = "en-US"
+    rec.interimResults = true
+    rec.continuous = false
+    rec.onresult = (e: any) => {
+      const transcript = Array.from(e.results)
+        .map((r: any) => r[0].transcript)
+        .join("")
+      onText(transcript)
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => setListening(false)
+    recRef.current = rec
+    return () => {
+      try {
+        rec.stop()
+      } catch {
+        /* noop */
+      }
+    }
+  }, [onText])
+
+  const toggle = useCallback(() => {
+    const rec = recRef.current
+    if (!rec) return
+    if (listening) {
+      rec.stop()
+      setListening(false)
+    } else {
+      try {
+        rec.start()
+        setListening(true)
+      } catch {
+        /* already started */
+      }
+    }
+  }, [listening])
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={!supported}
+      aria-pressed={listening}
+      aria-label={listening ? "Stop listening" : "Speak your query"}
+      title={supported ? "Speak your query (Web Speech API)" : "Voice input not supported in this browser"}
+      className={cn(
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-md border transition-colors disabled:opacity-40",
+        listening
+          ? "animate-pulse-blood border-primary/70 bg-primary/25 text-primary shadow-[0_0_16px_oklch(0.55_0.2_25_/_45%)]"
+          : "border-panel-line bg-[oklch(0.18_0.014_256_/_70%)] text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {listening ? <Mic className="h-5 w-5" aria-hidden /> : <MicOff className="h-5 w-5" aria-hidden />}
+    </button>
+  )
+}
 
 function ProbBar({ value }: { value: number }) {
   const filled = Math.round(value * 20)
@@ -191,6 +263,7 @@ export function PredictBoard() {
           aria-label={isLab ? "Query the world model" : "Ask the Oracle"}
           className="flex-1 bg-transparent px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
+        <MicButton onText={setQuery} />
         <button
           type="submit"
           disabled={running}

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react"
-import type { Lens, LogLine, Run, StepStatus } from "@/lib/oracle-data"
+import type { Lens, LogLine, NavKey, Run, StepStatus } from "@/lib/oracle-data"
 
 type LiveLog = LogLine & { time: string }
 
@@ -17,6 +17,8 @@ type OracleContextValue = {
   voiceOn: boolean
   lens: Lens
   setLens: (l: Lens) => void
+  view: NavKey
+  setView: (v: NavKey) => void
   /** index of the step currently executing, or -1 when idle */
   activeStep: number
   /** per-step status keyed by pipeline order */
@@ -49,6 +51,7 @@ export function OracleProvider({
   const [running, setRunning] = useState(false)
   const [voiceOn, setVoiceOn] = useState(false)
   const [lens, setLens] = useState<Lens>("oracle")
+  const [view, setView] = useState<NavKey>("QUERY")
   const [activeStep, setActiveStep] = useState(-1)
   const [statuses, setStatuses] = useState<StepStatus[]>(
     run.pipeline.map(() => "QUEUED"),
@@ -119,6 +122,8 @@ export function OracleProvider({
         voiceOn,
         lens,
         setLens,
+        view,
+        setView,
         activeStep,
         statuses,
         log,

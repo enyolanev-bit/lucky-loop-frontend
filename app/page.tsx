@@ -2,10 +2,7 @@ import { getRun } from "@/lib/oracle-data"
 import { OracleProvider } from "@/components/oracle/oracle-provider"
 import { Sidebar } from "@/components/oracle/sidebar"
 import { OracleHeader } from "@/components/oracle/oracle-header"
-import { PredictBoard } from "@/components/oracle/predict-board"
-import { GoonRun } from "@/components/oracle/goon-run"
-import { Findings } from "@/components/oracle/findings"
-import { BottomRow } from "@/components/oracle/bottom-row"
+import { MainView } from "@/components/oracle/main-view"
 import { StatusBar } from "@/components/oracle/status-bar"
 
 export default async function Page() {
@@ -33,12 +30,7 @@ export default async function Page() {
           <Sidebar />
           <main className="flex-1 space-y-4 p-4">
             <OracleHeader />
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-              <PredictBoard />
-              <GoonRun />
-            </div>
-            <Findings findings={run.findings} />
-            <BottomRow papers={run.papers} traces={run.traces} diffs={run.diffs} />
+            <MainView />
             <StatusBar />
           </main>
         </div>
