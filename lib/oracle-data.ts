@@ -5,6 +5,10 @@
 // offline; swap the body for a `fetch("/api/run")` later without touching the UI.
 // ============================================================================
 
+// Real run exported by the backend (lucky-loop: scripts/export_run.py -> Run).
+// This is the single live data file; replace it by re-running the exporter.
+import runData from "./run.data.json"
+
 export const ORACLE = {
   model: "Qwen-AgentWorld-35B-A3B",
   mode: "PREDICT",
@@ -270,12 +274,13 @@ const RUN: Run = {
 
 /**
  * getRun — the single seam between UI and backend.
- * Default: embedded data. To go live, replace the body with:
- *   const res = await fetch("/api/run", { cache: "no-store" })
- *   return (await res.json()) as Run
+ * Serves the backend exporter's real run (lib/run.data.json, produced by
+ * lucky-loop scripts/export_run.py from a finished workspace). The embedded RUN
+ * fixture stays as an offline fallback. Both the landing (/) and dashboard
+ * (/oracle) call this, and /api/run delegates to it — one seam, one source.
  */
 export async function getRun(): Promise<Run> {
-  return RUN
+  return (runData as unknown as Run) ?? RUN
 }
 
 export const NAV = ["QUERY", "PIPELINE", "PAPERS", "TRACES", "STATES", "VERDICT"] as const
