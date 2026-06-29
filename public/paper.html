@@ -2,6 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucky Loop — Paper</title>
+<meta name="description" content="When does a language world model help autonomous research? A controlled negative result on tabular ML — beaten by a one-line cheapest-first baseline on 5 of 6 datasets.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When Does a Language World Model Help Autonomous Research?">
+<meta property="og:description" content="A controlled negative result on tabular ML — the world model is beaten by a one-line cheapest-first baseline on 5 of 6 datasets. Predict before compute, verify before claim.">
+<meta property="og:image" content="https://enyolanev-bit.github.io/lucky-loop-frontend/og-card.png">
+<meta property="og:url" content="https://enyolanev-bit.github.io/lucky-loop-frontend/paper.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://enyolanev-bit.github.io/lucky-loop-frontend/og-card.png">
 <style>
   :root{--bg:#f4f1ea;--ink:#1c1a17;--mut:#6b655c;--line:#ddd6c8;--accent:#a8731f;--code:#efeadf;}
   *{box-sizing:border-box}
@@ -112,6 +120,10 @@
 <p>Every decision and every claim verdict is <strong>identical</strong> with the real world model vs the heuristic. The only non-zero difference is runtime jitter (±0.01–0.10 s, inconsistent sign). The real Qwen's structured signal collapses to the same <code>recommendation=run, compute_waste_risk=0.0, value_of_information=0.5</code> as the stub on these tasks. <strong>No measurable effect.</strong></p>
 <h3 id="53-experiment-ordering-ablation-an-apparent-win-that-did-not-survive-verification-a2">5.3 Experiment-ordering ablation: an apparent win that did not survive verification (A2)</h3>
 <p>A first run suggested ordering by Qwen's predicted accuracy saved <strong>+98.7%</strong> compute vs random on real datasets. Under scrutiny it collapsed:</p>
+<figure style="margin:24px 0;border:1px solid var(--line);background:var(--code);padding:16px">
+  <img src="fig-wm-vs-baseline.png" alt="World model vs a one-line cheapest-first baseline: compute saved per dataset, negative on 5 of 6" style="display:block;width:100%;max-width:760px;margin:0 auto;height:auto">
+  <figcaption style="margin-top:12px;font-size:13px;color:var(--mut);text-align:center;font-family:ui-monospace,Menlo,monospace">Fig. — world-model ordering vs a one-line “cheapest-first” baseline. Negative = the world model spends more compute. Beaten on 5 of 6 datasets.</figcaption>
+</figure>
 <table>
 <thead>
 <tr>
