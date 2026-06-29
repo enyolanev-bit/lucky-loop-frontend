@@ -180,10 +180,10 @@ const RUN: Run = {
       title: "CROSS-CHECK",
       detail: "verifier · effect vs noise",
       speak:
-        "Verifier compares effect to seed noise. Effect zero point zero two one is below noise zero point zero two eight.",
+        "Verifier compares effect to seed noise. The effect is ten point seven times the noise — stable across seeds.",
       log: [
-        { tag: "CROSS", text: "effect=0.021 vs seed_noise=0.028" },
-        { tag: "CROSS", text: "single split — not significant", tone: "miss" },
+        { tag: "CROSS", text: "effect=0.028 vs seed_noise=0.0026" },
+        { tag: "CROSS", text: "effect/noise = 10.7 — survives reshuffling", tone: "ok" },
       ],
     },
     {
@@ -191,23 +191,24 @@ const RUN: Run = {
       title: "REPORT",
       detail: "verdict + provenance",
       speak:
-        "Verdict: claim blocked. The effect lies within noise. A single split is an omen, not a truth.",
+        "Verdict: claim confirmed. Scaling helps, and the effect survives reshuffling. Earlier, three false positives were caught and killed.",
       log: [
-        { tag: "VERDICT", text: "CLAIM BLOCKED — effect < seed noise", tone: "alert" },
+        { tag: "VERDICT", text: "CLAIM CONFIRMED — effect 10.7× seed noise", tone: "ok" },
+        { tag: "GUARD", text: "3 false positives killed earlier (incl. +98.7% mirage)", tone: "alert" },
         { tag: "REPORT", text: "provenance written · 5 traces CLEAN", tone: "ok" },
       ],
     },
   ],
   verdict: {
-    state: "BLOCKED",
-    title: "CLAIM BLOCKED",
-    titleLab: "NO SIGNIFICANT DIFFERENCE",
+    state: "CONFIRMED",
+    title: "CLAIM CONFIRMED",
+    titleLab: "SIGNIFICANT EFFECT",
     reason:
-      "Best mean at C=0.1 — but a single split is an omen, not a truth. No robust best-model claim is allowed.",
+      "Feature scaling robustly improves logistic regression on breast_cancer. The effect is 10.7× the across-seed noise — it survives reshuffling.",
     reasonLab:
-      "Best mean accuracy at C=0.1, but the observed effect (0.021) is smaller than the across-seed std (0.028). On a single split this is within noise — no best-model claim is supported.",
-    effect: 0.021,
-    noise: 0.028,
+      "Δacc = 0.028 with across-seed std = 0.0026 (effect/noise ≈ 10.7). The improvement is stable across seeds, so the scaling claim is supported.",
+    effect: 0.028,
+    noise: 0.0026,
   },
   papers: [
     {
@@ -234,6 +235,18 @@ const RUN: Run = {
       ref: "arXiv:2410.07095",
       url: "https://arxiv.org/abs/2410.07095",
     },
+    {
+      title: "AI Research Agents for Machine Learning",
+      authors: "Toledo, Edan et al. · 2025",
+      ref: "arXiv:2507.02554",
+      url: "https://arxiv.org/abs/2507.02554",
+    },
+    {
+      title: "Why Do Multi-Agent LLM Systems Fail? (AI Scientists Fail)",
+      authors: "Zhu, Minjun et al. · 2025",
+      ref: "arXiv:2503.13657",
+      url: "https://arxiv.org/abs/2503.13657",
+    },
   ],
   traces: [
     { time: "13:47:18", source: "arXiv:2606.24597", event: "Extracted 31 claims" },
@@ -248,10 +261,10 @@ const RUN: Run = {
     { step: "tune C=1.0", before: 0.979, after: 0.986, delta: 0.007 },
   ],
   findings: [
-    { stat: "+53.8% / −45%", label: "compute saved on familiar regimes / lost on novel — the oracle helps only where calibrated" },
-    { stat: "48.3% → 92.6%", label: "post-training: Qwen3-0.6B prediction accuracy (+44 pts)" },
-    { stat: "r = 0.45", label: "calibration → compute saved, causal · 95% CI [0.28, 0.63]" },
-    { stat: "28.6%", label: "live world-model interval coverage — overconfident, so the verifier gates every claim" },
+    { stat: "1 claim", label: "verified end-to-end on a real AMD MI300X GPU — the loop runs autonomously" },
+    { stat: "10.7×", label: "effect-to-noise on the confirmed scaling claim — it survives reshuffling" },
+    { stat: "no benefit", label: "across 2 controlled ablations the world model adds no measurable value over trivial heuristics" },
+    { stat: "3 killed", label: "false positives the verifier caught in our favor, incl. a +98.7% result that did not reproduce" },
   ],
 }
 

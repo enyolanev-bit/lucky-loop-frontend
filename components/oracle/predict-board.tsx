@@ -235,8 +235,9 @@ export function PredictBoard() {
             </h3>
           </div>
           <p className="font-mono text-[13px] text-foreground/90">
-            {copy.effectWord} <span className="text-primary">{verdict.effect.toFixed(3)}</span> {"<"} {copy.noiseWord}{" "}
-            <span className="text-gold">{verdict.noise.toFixed(3)}</span>
+            {copy.effectWord} <span className="text-primary">{verdict.effect.toFixed(3)}</span>{" "}
+            {verdict.effect >= verdict.noise ? ">" : "<"} {copy.noiseWord}{" "}
+            <span className="text-gold">{verdict.noise.toFixed(4)}</span>
           </p>
           <p className={cn("text-sm text-foreground/75", isLab ? "max-w-2xl" : "italic")}>
             {isLab ? verdict.reasonLab : verdict.reason}

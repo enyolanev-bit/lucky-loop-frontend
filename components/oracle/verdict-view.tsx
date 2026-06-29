@@ -1,6 +1,6 @@
 "use client"
 
-import { ShieldX } from "lucide-react"
+import { ShieldCheck, ShieldX } from "lucide-react"
 import { LENS } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { DiffsPanel } from "./bottom-row"
@@ -11,6 +11,8 @@ export function VerdictView() {
   const { verdict } = run
   const copy = LENS[lens]
   const isLab = lens === "lab"
+  const confirmed = verdict.state === "CONFIRMED"
+  const Shield = confirmed ? ShieldCheck : ShieldX
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -23,7 +25,7 @@ export function VerdictView() {
         )}
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <ShieldX className={cn("h-10 w-10", isLab ? "text-warn" : "text-primary")} aria-hidden />
+          <Shield className={cn("h-10 w-10", isLab ? "text-warn" : "text-primary")} aria-hidden />
           <span
             className={cn(
               "label-track rounded-sm border px-2 py-0.5 text-[10px] font-bold",
@@ -43,8 +45,9 @@ export function VerdictView() {
             {isLab ? verdict.titleLab : verdict.title}
           </h3>
           <p className="font-mono text-sm text-foreground/90">
-            {copy.effectWord} <span className="text-primary">{verdict.effect.toFixed(3)}</span> {"<"} {copy.noiseWord}{" "}
-            <span className="text-gold">{verdict.noise.toFixed(3)}</span>
+            {copy.effectWord} <span className="text-primary">{verdict.effect.toFixed(3)}</span>{" "}
+            {verdict.effect >= verdict.noise ? ">" : "<"} {copy.noiseWord}{" "}
+            <span className="text-gold">{verdict.noise.toFixed(4)}</span>
           </p>
           <p className={cn("max-w-xl text-sm leading-relaxed text-foreground/75", !isLab && "italic")}>
             {isLab ? verdict.reasonLab : verdict.reason}

@@ -1,9 +1,11 @@
 "use client"
 
+import type React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Paperclip, Mic, Plus, ArrowUp, ArrowUpRight, CheckCircle2, MinusCircle, ShieldAlert } from "lucide-react"
+import type { Run } from "@/lib/oracle-data"
 
 const REPO_URL = "https://github.com/enyolanev-bit/lucky-loop"
 const PAPER_URL = "https://github.com/enyolanev-bit/lucky-loop#paper"
@@ -15,35 +17,39 @@ const TASKS = [
   { label: "Open the paper", href: PAPER_URL, external: true },
 ]
 
-const FINDINGS = [
-  {
-    Icon: CheckCircle2,
-    tone: "text-emerald-600",
-    ring: "bg-emerald-50",
-    title: "The loop works",
-    body: "End-to-end autonomous research on a real AMD MI300X GPU. One claim survived verification, with an effect-to-noise ratio of 10.7.",
-  },
-  {
-    Icon: MinusCircle,
-    tone: "text-slate-500",
-    ring: "bg-slate-100",
-    title: "Honest negative result",
-    body: "Across two controlled ablations, the language world model adds no measurable value over trivial heuristics on tabular ML.",
-  },
-  {
-    Icon: ShieldAlert,
-    tone: "text-amber-600",
-    ring: "bg-amber-50",
-    title: "It caught us",
-    body: "Our own pipeline killed an exciting “+98.7%” result that didn’t reproduce. Verify before claim — applied to ourselves.",
-  },
-]
-
-export function LandingPage() {
+export function LandingPage({ run }: { run: Run }) {
   const router = useRouter()
   const [query, setQuery] = useState(
     "Does feature scaling improve logistic regression accuracy on breast cancer?",
   )
+
+  const { verdict, papers } = run
+  const effectNoise = (verdict.effect / verdict.noise).toFixed(1)
+
+  // Honest findings, derived from the real run.
+  const findings = [
+    {
+      Icon: CheckCircle2,
+      tone: "text-emerald-600",
+      ring: "bg-emerald-50",
+      title: "The loop works",
+      body: `End-to-end autonomous research on a real AMD MI300X GPU. One claim survived verification, with an effect-to-noise ratio of ${effectNoise}.`,
+    },
+    {
+      Icon: MinusCircle,
+      tone: "text-slate-500",
+      ring: "bg-slate-100",
+      title: "Honest negative result",
+      body: "Across two controlled ablations, the language world model adds no measurable benefit over trivial heuristics on tabular ML.",
+    },
+    {
+      Icon: ShieldAlert,
+      tone: "text-amber-600",
+      ring: "bg-amber-50",
+      title: "It caught us",
+      body: "Our own verifier killed three false positives in our favor — including a +98.7% result that did not reproduce. Verify before claim, applied to ourselves.",
+    },
+  ]
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -61,8 +67,9 @@ export function LandingPage() {
             Verify before claim.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-slate-500">
-            Lucky Loop is an autonomous research agent: it forecasts an experiment&apos;s outcome with a language world
-            model, runs the real code, and only claims what the evidence supports.
+            Lucky Loop is an autonomous ML research agent. It forecasts an experiment&apos;s outcome with a language
+            world model, runs the real code, and only claims what the evidence supports — including a controlled
+            negative result we report honestly.
           </p>
         </header>
 
@@ -118,7 +125,7 @@ export function LandingPage() {
                 >
                   <span className="flex items-center gap-2">
                     <span className="text-blue-500" aria-hidden>
-                      •
+                      &bull;
                     </span>
                     {t.label}
                   </span>
@@ -132,7 +139,7 @@ export function LandingPage() {
                 >
                   <span className="flex items-center gap-2">
                     <span className="text-blue-500" aria-hidden>
-                      •
+                      &bull;
                     </span>
                     {t.label}
                   </span>
@@ -147,11 +154,8 @@ export function LandingPage() {
         <section className="mt-14">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">What we found</p>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {FINDINGS.map(({ Icon, tone, ring, title, body }) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
+            {findings.map(({ Icon, tone, ring, title, body }) => (
+              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <span className={`mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full ${ring}`}>
                   <Icon className={`h-5 w-5 ${tone}`} aria-hidden />
                 </span>
@@ -160,6 +164,31 @@ export function LandingPage() {
               </article>
             ))}
           </div>
+        </section>
+
+        {/* References */}
+        <section className="mt-14">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">References</p>
+          <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+            {papers.map((p) => (
+              <li key={p.ref}>
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm text-slate-700">{p.title}</span>
+                    <span className="text-xs text-slate-400">
+                      {p.authors} · {p.ref}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-slate-500" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Footer */}
