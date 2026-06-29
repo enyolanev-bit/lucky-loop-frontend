@@ -294,9 +294,28 @@ export function LandingPage({ run }: { run: Run }) {
           </div>
         </section>
 
+        {/* ablation chart */}
+        <section className="mt-20">
+          <SectionLabel index="C">Ablation · world model vs baseline</SectionLabel>
+          <figure className="border border-[var(--ink-line)] bg-[var(--paper-2)] p-4 md:p-6">
+            <img
+              src="fig-wm-vs-baseline.png"
+              alt="World model vs a one-line cheapest-first baseline: compute saved per dataset, negative on 5 of 6"
+              className="mx-auto w-full max-w-2xl"
+              width={1056}
+              height={550}
+            />
+            <figcaption className="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+              Ordering experiments by the world model&apos;s predicted accuracy vs a one-line
+              &ldquo;cheapest-first&rdquo; heuristic. Negative = the world model spends more compute.
+              Beaten on 5 of 6 datasets — the honest negative result.
+            </figcaption>
+          </figure>
+        </section>
+
         {/* references */}
         <section className="mt-20">
-          <SectionLabel index="C">References · {papers.length}</SectionLabel>
+          <SectionLabel index="D">References · {papers.length}</SectionLabel>
           <ul className="flex flex-col">
             {papers.map((p, i) => (
               <li key={p.ref} className="border-t border-[var(--ink-line)]">
