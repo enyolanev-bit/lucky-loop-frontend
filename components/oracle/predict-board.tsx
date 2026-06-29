@@ -69,8 +69,8 @@ function MicButton({ onText }: { onText: (t: string) => void }) {
       className={cn(
         "flex h-11 w-11 shrink-0 items-center justify-center rounded-md border transition-colors disabled:opacity-40",
         listening
-          ? "animate-pulse-blood border-primary/70 bg-primary/25 text-primary shadow-[0_0_16px_oklch(0.55_0.2_25_/_45%)]"
-          : "border-panel-line bg-[oklch(0.18_0.014_256_/_70%)] text-muted-foreground hover:text-foreground",
+          ? "animate-pulse-blood border-primary/70 bg-primary/20 text-primary"
+          : "border-panel-line bg-secondary text-muted-foreground hover:text-foreground",
       )}
     >
       {listening ? <Mic className="h-5 w-5" aria-hidden /> : <MicOff className="h-5 w-5" aria-hidden />}
@@ -83,7 +83,7 @@ function ProbBar({ value }: { value: number }) {
   return (
     <div className="flex h-2.5 gap-px" aria-hidden>
       {Array.from({ length: 20 }).map((_, i) => (
-        <span key={i} className={cn("w-1 rounded-[1px]", i < filled ? "bg-primary" : "bg-[oklch(0.3_0.014_256)]")} />
+        <span key={i} className={cn("w-1 rounded-[1px]", i < filled ? "bg-primary" : "bg-border")} />
       ))}
     </div>
   )
@@ -99,8 +99,8 @@ function PredictionCard({ p }: { p: Prediction }) {
   return (
     <div
       className={cn(
-        "group relative flex items-center gap-3 rounded-lg border bg-[oklch(0.19_0.013_256_/_85%)] p-3 transition-colors hover:border-primary/50",
-        isTop ? "border-gold/60 shadow-[inset_0_0_24px_oklch(0.7_0.12_85_/_12%)]" : "border-panel-line",
+        "group relative flex items-center gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-primary/50",
+        isTop ? "border-gold/60 bg-gold/5" : "border-panel-line",
       )}
     >
       <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/60 font-mono text-xs font-bold text-gold">
@@ -158,7 +158,7 @@ export function PredictBoard() {
           <h2 className="label-track text-[11px] font-bold text-foreground">Current State</h2>
           <div className="panel-frame flex flex-col gap-3 rounded-lg p-3">
             <div className="flex gap-3">
-              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-md border border-panel-line bg-[oklch(0.16_0.014_256)]">
+              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-md border border-panel-line bg-secondary">
                 <Database className="h-7 w-7 text-steel" aria-hidden />
               </div>
               <div className="min-w-0 space-y-1.5">
@@ -177,7 +177,7 @@ export function PredictBoard() {
               <p className="text-[11px] leading-relaxed text-foreground">{currentState.context}</p>
             </div>
           </div>
-          <p className="rounded-md border border-panel-line bg-[oklch(0.16_0.013_256_/_70%)] px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="rounded-md border border-panel-line bg-secondary px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
             {copy.intro}
           </p>
         </div>
@@ -209,8 +209,8 @@ export function PredictBoard() {
         className={cn(
           "relative overflow-hidden rounded-lg border",
           isLab
-            ? "border-warn/40 bg-[oklch(0.18_0.02_70_/_50%)]"
-            : "border-primary/50 bg-[oklch(0.2_0.04_25_/_55%)] shadow-[inset_0_0_40px_oklch(0.4_0.18_25_/_25%)]",
+            ? "border-warn/40 bg-warn/8"
+            : "border-primary/50 bg-primary/8",
         )}
       >
         <div className="flex flex-col items-center gap-1 px-6 py-4 text-center">
@@ -218,17 +218,15 @@ export function PredictBoard() {
             <span
               className={cn(
                 "label-track rounded-sm border px-2 py-0.5 text-[10px] font-bold",
-                isLab ? "border-warn/60 bg-warn/15 text-warn" : "border-primary/70 bg-primary/20 text-primary",
+                isLab ? "border-warn/60 bg-warn/15 text-warn" : "border-primary/70 bg-primary/15 text-primary",
               )}
             >
               VERDICT
             </span>
             <h3
               className={cn(
-                "heading-track font-black tracking-wide",
-                isLab
-                  ? "text-lg text-warn md:text-xl"
-                  : "text-2xl text-primary drop-shadow-[0_0_14px_oklch(0.55_0.2_25_/_60%)] md:text-[26px]",
+                "heading-track font-bold tracking-tight",
+                isLab ? "text-lg text-warn md:text-xl" : "text-2xl text-primary md:text-[26px]",
               )}
             >
               {isLab ? verdict.titleLab : verdict.title}
@@ -251,7 +249,7 @@ export function PredictBoard() {
           e.preventDefault()
           start()
         }}
-        className="flex items-center gap-2 rounded-lg border border-panel-line bg-[oklch(0.18_0.013_256_/_80%)] p-2"
+        className="flex items-center gap-2 rounded-lg border border-panel-line bg-card p-2"
       >
         <input
           value={query}

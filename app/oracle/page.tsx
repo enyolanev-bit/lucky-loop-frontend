@@ -10,22 +10,7 @@ export default async function OraclePage() {
 
   return (
     <OracleProvider run={run}>
-      <div className="dark relative min-h-screen overflow-hidden bg-background text-foreground">
-        {/* ambient hero glow + vignette */}
-        <div
-          className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-[0.06]"
-          style={{ backgroundImage: "url(/images/curze-hero.jpeg)" }}
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none fixed inset-0"
-          style={{
-            background:
-              "radial-gradient(120% 80% at 50% -10%, oklch(0.3 0.05 25 / 16%), transparent 60%)",
-          }}
-          aria-hidden
-        />
-
+      <div className="ledger relative min-h-screen overflow-hidden bg-background text-foreground">
         <div className="relative flex">
           <Sidebar />
           <main className="flex-1 space-y-4 p-4">

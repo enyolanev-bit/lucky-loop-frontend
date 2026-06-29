@@ -1,10 +1,10 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Mic } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Mic, MicOff } from "lucide-react"
 import type { Run } from "@/lib/oracle-data"
 
 const REPO_URL = "https://github.com/enyolanev-bit/lucky-loop"
@@ -60,6 +60,56 @@ export function LandingPage({ run }: { run: Run }) {
   const [query, setQuery] = useState(
     "Does feature scaling improve logistic regression accuracy on breast cancer?",
   )
+
+  // Voice input — Web Speech API (Chrome/Edge). Fills the query field as you speak.
+  const [listening, setListening] = useState(false)
+  const [voiceSupported, setVoiceSupported] = useState(true)
+  const recRef = useRef<any>(null)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SR) {
+      setVoiceSupported(false)
+      return
+    }
+    const rec = new SR()
+    rec.lang = "en-US"
+    rec.interimResults = true
+    rec.continuous = false
+    rec.onresult = (e: any) => {
+      const transcript = Array.from(e.results)
+        .map((r: any) => r[0].transcript)
+        .join("")
+      setQuery(transcript)
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => setListening(false)
+    recRef.current = rec
+    return () => {
+      try {
+        rec.stop()
+      } catch {
+        /* noop */
+      }
+    }
+  }, [])
+
+  const toggleVoice = useCallback(() => {
+    const rec = recRef.current
+    if (!rec) return
+    if (listening) {
+      rec.stop()
+      setListening(false)
+    } else {
+      try {
+        rec.start()
+        setListening(true)
+      } catch {
+        /* already started */
+      }
+    }
+  }, [listening])
 
   const { verdict, papers } = run
   const effectNoise = (verdict.effect / verdict.noise).toFixed(1)
@@ -162,11 +212,21 @@ export function LandingPage({ run }: { run: Run }) {
             <div className="mt-3 flex items-center justify-between border-t border-[var(--ink-line)] pt-3">
               <button
                 type="button"
-                aria-label="Use voice"
-                className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)]"
+                onClick={toggleVoice}
+                disabled={!voiceSupported}
+                aria-pressed={listening}
+                aria-label={listening ? "Stop voice input" : "Use voice input"}
+                title={voiceSupported ? "Speak your query (Web Speech API)" : "Voice input not supported in this browser"}
+                className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors disabled:opacity-40 ${
+                  listening ? "text-[var(--amber-ink)]" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                }`}
               >
-                <Mic className="h-4 w-4" aria-hidden />
-                Voice
+                {listening ? (
+                  <Mic className="h-4 w-4 animate-pulse" aria-hidden />
+                ) : (
+                  <MicOff className="h-4 w-4" aria-hidden />
+                )}
+                {listening ? "Listening…" : "Voice"}
               </button>
               <button
                 type="submit"

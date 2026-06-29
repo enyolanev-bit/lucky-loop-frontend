@@ -1,6 +1,7 @@
 "use client"
 
-import { Activity, Volume2, VolumeX, Skull, FlaskConical } from "lucide-react"
+import Link from "next/link"
+import { Activity, Volume2, VolumeX, Skull, FlaskConical, ArrowLeft } from "lucide-react"
 import { LENS, ORACLE } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
 import { cn } from "@/lib/utils"
@@ -15,7 +16,7 @@ function LensToggle() {
     <div
       role="radiogroup"
       aria-label="Display register"
-      className="flex items-center gap-1 rounded-md border border-panel-line bg-[oklch(0.18_0.014_256_/_70%)] p-1"
+      className="flex items-center gap-1 rounded-md border border-panel-line bg-secondary p-1"
     >
       {opts.map(({ key, label, Icon }) => {
         const active = lens === key
@@ -29,7 +30,7 @@ function LensToggle() {
             className={cn(
               "flex items-center gap-1.5 rounded px-2.5 py-1.5 transition-colors",
               active
-                ? "bg-primary/20 text-primary shadow-[0_0_14px_oklch(0.55_0.2_25_/_35%)]"
+                ? "bg-primary/15 text-primary"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -58,20 +59,17 @@ export function OracleHeader() {
   const copy = LENS[lens]
 
   return (
-    <header className="relative overflow-hidden rounded-lg border border-panel-line">
-      <div
-        className="absolute inset-0 bg-cover bg-[center_28%]"
-        style={{ backgroundImage: "url(/images/curze-hero.jpeg)" }}
-        aria-hidden
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/35" aria-hidden />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" aria-hidden />
-
+    <header className="relative overflow-hidden rounded-lg border border-panel-line bg-card">
       <div className="relative flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex flex-col justify-center">
-          <h1 className="heading-track text-4xl font-black tracking-[0.06em] text-foreground drop-shadow-[0_2px_10px_oklch(0_0_0)] md:text-5xl">
-            CURZE ORACLE
-          </h1>
+          <Link
+            href="/"
+            className="label-track mb-2 inline-flex w-fit items-center gap-1.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3 w-3" aria-hidden />
+            Home
+          </Link>
+          <h1 className="heading-track text-3xl font-bold tracking-tight text-foreground md:text-4xl">LUCKY LOOP</h1>
           <p className="label-track mt-1 text-[11px] font-semibold text-primary">{copy.subtitle}</p>
         </div>
 
@@ -99,8 +97,8 @@ export function OracleHeader() {
               className={cn(
                 "flex items-center gap-2 rounded-md border px-3 py-2 transition-colors",
                 voiceOn
-                  ? "border-primary/70 bg-primary/20 text-primary shadow-[0_0_16px_oklch(0.55_0.2_25_/_40%)]"
-                  : "border-panel-line bg-[oklch(0.18_0.014_256_/_70%)] text-muted-foreground hover:text-foreground",
+                  ? "border-primary/70 bg-primary/15 text-primary"
+                  : "border-panel-line bg-secondary text-muted-foreground hover:text-foreground",
               )}
             >
               {voiceOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
