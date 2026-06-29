@@ -19,6 +19,28 @@ export const metadata: Metadata = {
   description:
     'An autonomous research agent that forecasts an experiment\'s outcome with a language world model, runs the real code, and only claims what the evidence supports.',
   generator: 'v0.app',
+  metadataBase: new URL('https://enyolanev-bit.github.io/lucky-loop-frontend/'),
+  openGraph: {
+    type: 'website',
+    title: 'Does a language world model help autonomous research?',
+    description:
+      'A controlled negative result on tabular ML — the world model is beaten by a one-line "cheapest-first" baseline on 5 of 6 datasets. Predict before compute, verify before claim.',
+    images: [
+      {
+        url: 'og-card.png',
+        width: 1200,
+        height: 630,
+        alt: 'World model vs a one-line cheapest-first baseline — beaten on 5 of 6 datasets',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Does a language world model help autonomous research?',
+    description:
+      'A controlled negative result on tabular ML — beaten by a one-line baseline on 5 of 6 datasets.',
+    images: ['og-card.png'],
+  },
   icons: {
     icon: [
       {
