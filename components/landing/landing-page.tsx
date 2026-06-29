@@ -4,18 +4,56 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Paperclip, Mic, Plus, ArrowUp, ArrowUpRight, CheckCircle2, MinusCircle, ShieldAlert } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Mic } from "lucide-react"
 import type { Run } from "@/lib/oracle-data"
 
 const REPO_URL = "https://github.com/enyolanev-bit/lucky-loop"
 const PAPER_URL = "https://github.com/enyolanev-bit/lucky-loop#paper"
 
-const TASKS = [
-  { label: "Run the verified research loop", href: "/oracle" },
-  { label: "See the claim ledger", href: "/oracle" },
-  { label: "Read the world-model ablation", href: "/oracle" },
-  { label: "Open the paper", href: PAPER_URL, external: true },
+const LOOP = [
+  { n: "01", label: "PREDICT", note: "language world model, before compute" },
+  { n: "02", label: "RUN", note: "real code on real hardware" },
+  { n: "03", label: "VERIFY", note: "effect vs. seed noise" },
+  { n: "04", label: "CLAIM", note: "only what evidence supports" },
 ]
+
+// Corner registration marks — the "instrument" signature.
+function Corners() {
+  const base = "pointer-events-none absolute h-2.5 w-2.5 border-[var(--ink-line)]"
+  return (
+    <>
+      <span className={`${base} left-0 top-0 border-l border-t`} aria-hidden />
+      <span className={`${base} right-0 top-0 border-r border-t`} aria-hidden />
+      <span className={`${base} bottom-0 left-0 border-b border-l`} aria-hidden />
+      <span className={`${base} bottom-0 right-0 border-b border-r`} aria-hidden />
+    </>
+  )
+}
+
+// Graduated ruler strip.
+function Ruler() {
+  return (
+    <div className="flex h-3 items-end gap-[3px] overflow-hidden" aria-hidden>
+      {Array.from({ length: 80 }).map((_, i) => (
+        <span
+          key={i}
+          className="w-px shrink-0 bg-[var(--ink-line)]"
+          style={{ height: i % 10 === 0 ? "12px" : i % 5 === 0 ? "7px" : "4px" }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function SectionLabel({ children, index }: { children: React.ReactNode; index: string }) {
+  return (
+    <div className="mb-5 flex items-center gap-3">
+      <span className="font-mono text-xs text-[var(--amber)]">{index}</span>
+      <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--ink-soft)]">{children}</span>
+      <span className="h-px flex-1 bg-[var(--ink-line)]" />
+    </div>
+  )
+}
 
 export function LandingPage({ run }: { run: Run }) {
   const router = useRouter()
@@ -26,28 +64,31 @@ export function LandingPage({ run }: { run: Run }) {
   const { verdict, papers } = run
   const effectNoise = (verdict.effect / verdict.noise).toFixed(1)
 
-  // Honest findings, derived from the real run.
-  const findings = [
+  // The Claim Ledger — the heart of the brand: honest record of what survived.
+  const ledger = [
     {
-      Icon: CheckCircle2,
-      tone: "text-emerald-600",
-      ring: "bg-emerald-50",
-      title: "The loop works",
-      body: `End-to-end autonomous research on a real AMD MI300X GPU. One claim survived verification, with an effect-to-noise ratio of ${effectNoise}.`,
+      status: "CONFIRMED",
+      statusClass: "text-[var(--ok)] border-[var(--ok)]/40 bg-[var(--ok)]/8",
+      claim: "Feature scaling improves logistic regression on breast_cancer.",
+      metric: `effect/noise = ${effectNoise}`,
+      note: "Survives reshuffling across seeds. Reported.",
+      struck: false,
     },
     {
-      Icon: MinusCircle,
-      tone: "text-slate-500",
-      ring: "bg-slate-100",
-      title: "Honest negative result",
-      body: "Across two controlled ablations, the language world model adds no measurable benefit over trivial heuristics on tabular ML.",
+      status: "NO EFFECT",
+      statusClass: "text-[var(--ink-soft)] border-[var(--ink-line)] bg-[var(--paper-2)]",
+      claim: "Language world model beats trivial heuristics on tabular ML.",
+      metric: "Δ ≈ 0 over 2 ablations",
+      note: "No measurable benefit. Reported anyway — honest negative result.",
+      struck: false,
     },
     {
-      Icon: ShieldAlert,
-      tone: "text-amber-600",
-      ring: "bg-amber-50",
-      title: "It caught us",
-      body: "Our own verifier killed three false positives in our favor — including a +98.7% result that did not reproduce. Verify before claim, applied to ourselves.",
+      status: "RETRACTED",
+      statusClass: "text-[var(--amber-ink)] border-[var(--amber)]/50 bg-[var(--amber)]/10",
+      claim: "Our pipeline reaches +98.7% improvement.",
+      metric: "+98.7%",
+      note: "Did not reproduce. Our own verifier killed it. Verify before claim — applied to ourselves.",
+      struck: true,
     },
   ]
 
@@ -57,153 +98,206 @@ export function LandingPage({ run }: { run: Run }) {
   }
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-900">
-      <div className="mx-auto flex max-w-3xl flex-col px-6 py-20 md:py-28">
-        {/* Hero */}
-        <header className="text-center">
-          <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight md:text-5xl">
+    <div
+      className="min-h-screen font-sans text-[var(--ink)]"
+      style={
+        {
+          "--paper": "#f5f1e8",
+          "--paper-2": "#efe9dc",
+          "--ink": "#26221b",
+          "--ink-soft": "#8a8170",
+          "--ink-line": "#d8d0bf",
+          "--amber": "#c2761f",
+          "--amber-ink": "#9a5a13",
+          "--ok": "#5b7c4d",
+          background: "var(--paper)",
+        } as React.CSSProperties
+      }
+    >
+      {/* top bar */}
+      <div className="border-b border-[var(--ink-line)]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-[var(--amber)]" aria-hidden />
+            <span className="font-mono text-xs uppercase tracking-[0.2em]">Lucky Loop</span>
+          </div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-soft)]">
+            Research Ledger · 2026
+          </span>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-4xl px-6">
+        {/* hero */}
+        <header className="pt-16 md:pt-24">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--amber-ink)]">
+            Autonomous research · evidence-gated
+          </p>
+          <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
             Predict before compute.
             <br />
             Verify before claim.
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-slate-500">
+          <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-[var(--ink-soft)]">
             Lucky Loop is an autonomous ML research agent. It forecasts an experiment&apos;s outcome with a language
-            world model, runs the real code, and only claims what the evidence supports — including a controlled
-            negative result we report honestly.
+            world model, runs the real code, and only claims what the evidence supports — negative results included.
           </p>
-        </header>
 
-        {/* Centered prompt box */}
-        <form
-          onSubmit={submit}
-          className="mt-10 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow focus-within:shadow-md"
-        >
-          <label htmlFor="prompt" className="sr-only">
-            Ask Lucky Loop a research question
-          </label>
-          <textarea
-            id="prompt"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            rows={2}
-            className="w-full resize-none border-0 bg-transparent px-1 text-base leading-relaxed text-slate-800 outline-none placeholder:text-slate-400"
-          />
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center gap-1 text-slate-400">
-              <button type="button" aria-label="Attach file" className="rounded-md p-1.5 hover:bg-slate-100 hover:text-slate-600">
-                <Paperclip className="h-[18px] w-[18px]" aria-hidden />
+          {/* instrument input */}
+          <form onSubmit={submit} className="relative mt-10 bg-[var(--paper-2)] p-4 md:p-5">
+            <Corners />
+            <label htmlFor="prompt" className="sr-only">
+              Ask Lucky Loop a research question
+            </label>
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-soft)]">
+              Query · run M1
+            </p>
+            <textarea
+              id="prompt"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              rows={2}
+              className="w-full resize-none border-0 bg-transparent font-mono text-[15px] leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--ink-soft)]"
+            />
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--ink-line)] pt-3">
+              <button
+                type="button"
+                aria-label="Use voice"
+                className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)]"
+              >
+                <Mic className="h-4 w-4" aria-hidden />
+                Voice
               </button>
-              <button type="button" aria-label="Use voice" className="rounded-md p-1.5 hover:bg-slate-100 hover:text-slate-600">
-                <Mic className="h-[18px] w-[18px]" aria-hidden />
-              </button>
-              <button type="button" aria-label="Add context" className="rounded-md p-1.5 hover:bg-slate-100 hover:text-slate-600">
-                <Plus className="h-[18px] w-[18px]" aria-hidden />
+              <button
+                type="submit"
+                className="group flex items-center gap-2 bg-[var(--ink)] px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[var(--paper)] transition-colors hover:bg-[var(--amber-ink)]"
+              >
+                Run the loop
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </button>
             </div>
-            <button
-              type="submit"
-              aria-label="Run query"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white transition-colors hover:bg-slate-700"
-            >
-              <ArrowUp className="h-[18px] w-[18px]" aria-hidden />
-            </button>
-          </div>
-        </form>
+          </form>
+        </header>
 
-        {/* Try a task */}
-        <section className="mt-12">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">Try a task</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {TASKS.map((t) =>
-              t.external ? (
-                <a
-                  key={t.label}
-                  href={t.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-600 transition-colors hover:border-slate-300 hover:bg-white"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="text-blue-500" aria-hidden>
-                      &bull;
-                    </span>
-                    {t.label}
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-slate-500" aria-hidden />
-                </a>
-              ) : (
-                <Link
-                  key={t.label}
-                  href={t.href}
-                  className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-600 transition-colors hover:border-slate-300 hover:bg-white"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="text-blue-500" aria-hidden>
-                      &bull;
-                    </span>
-                    {t.label}
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-slate-500" aria-hidden />
-                </Link>
-              ),
-            )}
+        {/* the loop */}
+        <section className="mt-20">
+          <SectionLabel index="A">The loop</SectionLabel>
+          <div className="grid grid-cols-2 gap-px bg-[var(--ink-line)] md:grid-cols-4">
+            {LOOP.map((s) => (
+              <div key={s.label} className="bg-[var(--paper)] p-5">
+                <span className="font-mono text-xs text-[var(--amber)]">{s.n}</span>
+                <h3 className="mt-2 font-mono text-sm font-semibold uppercase tracking-[0.12em]">{s.label}</h3>
+                <p className="mt-1.5 text-sm leading-snug text-[var(--ink-soft)]">{s.note}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3">
+            <Ruler />
           </div>
         </section>
 
-        {/* What we found */}
-        <section className="mt-14">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">What we found</p>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {findings.map(({ Icon, tone, ring, title, body }) => (
-              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <span className={`mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full ${ring}`}>
-                  <Icon className={`h-5 w-5 ${tone}`} aria-hidden />
+        {/* claim ledger */}
+        <section className="mt-20">
+          <SectionLabel index="B">Claim ledger</SectionLabel>
+          <div className="flex flex-col">
+            {ledger.map((row, i) => (
+              <article
+                key={row.status}
+                className={`relative grid grid-cols-1 gap-4 border-t border-[var(--ink-line)] py-6 md:grid-cols-[120px_1fr_auto] md:items-start ${
+                  i === ledger.length - 1 ? "border-b" : ""
+                }`}
+              >
+                <span
+                  className={`inline-flex w-fit items-center border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] ${row.statusClass}`}
+                >
+                  {row.status}
                 </span>
-                <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-500">{body}</p>
+                <div>
+                  <p
+                    className={`text-[15px] leading-snug ${
+                      row.struck ? "text-[var(--ink-soft)] line-through decoration-[var(--amber)]/70" : "text-[var(--ink)]"
+                    }`}
+                  >
+                    {row.claim}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">{row.note}</p>
+                </div>
+                <span
+                  className={`font-mono text-sm md:text-right ${
+                    row.struck ? "text-[var(--amber-ink)] line-through" : "text-[var(--ink)]"
+                  }`}
+                >
+                  {row.metric}
+                </span>
               </article>
             ))}
           </div>
         </section>
 
-        {/* References */}
-        <section className="mt-14">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">References</p>
-          <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
-            {papers.map((p) => (
-              <li key={p.ref}>
+        {/* references */}
+        <section className="mt-20">
+          <SectionLabel index="C">References · {papers.length}</SectionLabel>
+          <ul className="flex flex-col">
+            {papers.map((p, i) => (
+              <li key={p.ref} className="border-t border-[var(--ink-line)]">
                 <a
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50"
+                  className="group flex items-baseline justify-between gap-4 py-3.5 transition-colors hover:text-[var(--amber-ink)]"
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm text-slate-700">{p.title}</span>
-                    <span className="text-xs text-slate-400">
-                      {p.authors} · {p.ref}
+                  <span className="flex min-w-0 items-baseline gap-3">
+                    <span className="font-mono text-xs text-[var(--ink-soft)]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm">{p.title}</span>
+                      <span className="font-mono text-xs text-[var(--ink-soft)]">
+                        {p.authors} · {p.ref}
+                      </span>
                     </span>
                   </span>
-                  <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-slate-500" aria-hidden />
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 translate-y-0.5 text-[var(--ink-soft)] transition-colors group-hover:text-[var(--amber-ink)]"
+                    aria-hidden
+                  />
                 </a>
               </li>
             ))}
           </ul>
         </section>
 
-        {/* Footer */}
-        <footer className="mt-16 flex flex-col items-center gap-4 border-t border-slate-100 pt-8 text-sm text-slate-400 sm:flex-row sm:justify-between">
-          <p>Lucky Loop · autonomous research, honestly verified.</p>
-          <nav className="flex items-center gap-5">
-            <a href={PAPER_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-slate-700">
+        {/* cta to dashboard */}
+        <section className="mt-20">
+          <div className="relative bg-[var(--paper-2)] p-8 text-center md:p-12">
+            <Corners />
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--amber-ink)]">Live instrument</p>
+            <h2 className="mx-auto mt-3 max-w-xl text-balance text-2xl font-semibold tracking-tight md:text-3xl">
+              See the agent run the loop in real time.
+            </h2>
+            <Link
+              href="/oracle"
+              className="group mt-6 inline-flex items-center gap-2 bg-[var(--ink)] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[var(--paper)] transition-colors hover:bg-[var(--amber-ink)]"
+            >
+              Open the Oracle
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
+        </section>
+
+        {/* footer */}
+        <footer className="mt-16 flex flex-col items-center gap-3 border-t border-[var(--ink-line)] py-8 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)] sm:flex-row sm:justify-between">
+          <p>Lucky Loop · {verdict.title.toLowerCase()} · honestly verified</p>
+          <nav className="flex items-center gap-6">
+            <a href={PAPER_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-[var(--ink)]">
               Paper
             </a>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-slate-700">
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-[var(--ink)]">
               GitHub
             </a>
           </nav>
         </footer>
-      </div>
+      </main>
     </div>
   )
 }
