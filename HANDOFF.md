@@ -1,5 +1,17 @@
 # Passation — Lucky Loop / Curze Oracle
 
+## MISE À JOUR (29 juin — design only, contrat INCHANGÉ)
+V0 vient de faire une passe **purement visuelle**. **Le type `Run`, `getRun()` et `app/api/run/route.ts` (logique `buildRun`) sont INCHANGÉS** — le contrat d'intégration tient à 100 %. Ce qui a bougé :
+
+- **Nouvelle landing claire "Lab Ledger"** sur `/` (`components/landing/landing-page.tsx`) — style carnet de labo, accent ambre/ocre, data-driven depuis `getRun()`. Remplace l'ancienne landing (qui copiait un concurrent).
+- **Dashboard `/oracle` re-skinné en clair** pour matcher la landing (fini le thème gothique sombre). Fait via un thème scopé **`.ledger`** dans `app/globals.css` qui remappe les tokens (`--background`, `--primary`, `--gold`, etc.) — aucun composant n'a changé de structure, juste des classes de couleur (`bg-card`, `bg-secondary`, suppression d'`oklch(...)` inline et de l'image hero gothique). Masthead renommée "LUCKY LOOP".
+- **Bouton Voice de la landing branché** sur Web Speech `SpeechRecognition` (remplit le champ de requête à la voix).
+- **Contenu du fixture mis à jour dans `lib/oracle-data.ts`** (verdict passé en `CONFIRMED`, effect/noise ≈ 10.7, findings honnêtes, +2 références arXiv). ⚠️ **Le type `Run` n'a PAS changé**, seulement les valeurs de la fixture. Si tu pars de ton propre `run.json`, ces valeurs seront écrasées par les vraies — c'est attendu.
+
+**Conséquence pour toi (Claude Code)** : rien à adapter côté contrat. Continue comme prévu (option A : `feat/wire-backend-run` qui lit `run.json` réel dans `buildRun()`). Pars bien de la branche `v0/enyolanv-8331-864d50c3` (dernier commit v0) pour récupérer ces changements et éviter les conflits sur `lib/oracle-data.ts`.
+
+---
+
 ## Contexte
 Projet hackathon **Track 3** ("fix research" — agent de recherche autonome).
 Deux repos :
