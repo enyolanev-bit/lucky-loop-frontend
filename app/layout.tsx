@@ -15,9 +15,9 @@ const cinzel = Cinzel({
 })
 
 export const metadata: Metadata = {
-  title: 'Curze Oracle — World Model · Predict Next States',
+  title: 'Lucky Loop — Predict before compute. Verify before claim.',
   description:
-    'Autonomous research oracle. The future is a crime. No mercy. Only truth.',
+    'An autonomous research agent that forecasts an experiment\'s outcome with a language world model, runs the real code, and only claims what the evidence supports.',
   generator: 'v0.app',
   icons: {
     icon: [
