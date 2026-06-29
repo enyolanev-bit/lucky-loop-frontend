@@ -50,7 +50,7 @@ export function OracleProvider({
 }) {
   const [running, setRunning] = useState(false)
   const [voiceOn, setVoiceOn] = useState(false)
-  const [lens, setLens] = useState<Lens>("oracle")
+  const [lens, setLens] = useState<Lens>("lab")
   const [view, setView] = useState<NavKey>("QUERY")
   const [activeStep, setActiveStep] = useState(-1)
   const [statuses, setStatuses] = useState<StepStatus[]>(
