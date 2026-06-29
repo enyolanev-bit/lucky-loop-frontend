@@ -1,4 +1,4 @@
-import { Skull, Code2 } from "lucide-react"
+import { ShieldCheck, Code2 } from "lucide-react"
 import { ORACLE } from "@/lib/oracle-data"
 
 function Item({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
@@ -12,7 +12,7 @@ function Item({ label, value, accent }: { label: string; value: string; accent?:
 
 export function StatusBar() {
   return (
-    <footer className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-panel-line bg-[oklch(0.14_0.012_256_/_80%)] px-5 py-3">
+    <footer className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-panel-line bg-card px-5 py-3">
       <Item label="Model" value={ORACLE.model} accent />
       <Item label="Context" value={ORACLE.context} />
       <a
@@ -25,8 +25,8 @@ export function StatusBar() {
         {ORACLE.repo}
       </a>
       <span className="ml-auto flex items-center gap-2">
-        <span className="heading-track text-sm font-bold italic tracking-wide text-primary">{ORACLE.motto}</span>
-        <Skull className="h-4 w-4 text-primary" aria-hidden />
+        <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
+        <span className="label-track text-xs font-bold tracking-wide text-primary">Verify before claim</span>
       </span>
     </footer>
   )

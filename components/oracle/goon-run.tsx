@@ -9,7 +9,7 @@ import {
   FlaskConical,
   ShieldCheck,
   FileText,
-  Skull,
+  Infinity as Loop,
 } from "lucide-react"
 import type { StepStatus } from "@/lib/oracle-data"
 import { useOracle } from "./oracle-provider"
@@ -52,9 +52,9 @@ export function GoonRun() {
   }, [log])
 
   return (
-    <section className="flex h-full flex-col gap-3 rounded-lg border border-panel-line bg-[oklch(0.17_0.013_256_/_80%)] p-4">
+    <section className="flex h-full flex-col gap-3 rounded-lg border border-panel-line bg-card p-4">
       <div className="flex items-center gap-2 border-b border-panel-line pb-3">
-        <Skull className="h-6 w-6 text-foreground" aria-hidden />
+        <Loop className="h-6 w-6 text-primary" aria-hidden />
         <div>
           <h2 className="heading-track text-lg font-black text-foreground">AUTO-RESEARCH PIPELINE</h2>
           <p className="label-track text-[9px] text-muted-foreground">Literature → Predict → Run → Verify → Report</p>
@@ -73,7 +73,7 @@ export function GoonRun() {
                 "flex items-center gap-3 rounded-md border px-3 py-2 transition-colors",
                 active
                   ? "border-primary/60 bg-primary/10"
-                  : "border-panel-line bg-[oklch(0.19_0.013_256_/_70%)]",
+                  : "border-panel-line bg-secondary",
               )}
             >
               <span className="heading-track w-3 text-sm font-bold text-muted-foreground">{i + 1}</span>
@@ -101,7 +101,7 @@ export function GoonRun() {
 
       <div
         ref={logRef}
-        className="h-44 flex-1 space-y-1 overflow-y-auto rounded-md border border-panel-line bg-[oklch(0.12_0.012_256)] p-3 font-mono text-[11px] leading-relaxed"
+        className="h-44 flex-1 space-y-1 overflow-y-auto rounded-md border border-panel-line bg-secondary p-3 font-mono text-[11px] leading-relaxed"
       >
         {log.length === 0 ? (
           <p className="text-muted-foreground/60">

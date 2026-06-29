@@ -14,7 +14,7 @@ function PanelHead({ icon, title }: { icon: React.ReactNode; title: string }) {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-panel-line bg-[oklch(0.17_0.013_256_/_80%)] p-4">
+    <section className="flex flex-col gap-3 rounded-lg border border-panel-line bg-card p-4">
       {children}
     </section>
   )

@@ -84,6 +84,56 @@
   --warn: oklch(0.72 0.13 75);
 }
 
+/* ---- Lab Ledger: scoped light theme for the /oracle dashboard ---- */
+.ledger {
+  color-scheme: light;
+
+  --paper: #f5f1e8;
+  --paper-2: #efe9dc;
+
+  --background: #f5f1e8;
+  --foreground: #26221b;
+
+  --card: #efe9dc;
+  --card-foreground: #26221b;
+
+  --popover: #efe9dc;
+  --popover-foreground: #26221b;
+
+  --primary: #c2761f;
+  --primary-foreground: #f5f1e8;
+
+  --secondary: #ece5d6;
+  --secondary-foreground: #26221b;
+
+  --muted: #ece5d6;
+  --muted-foreground: #8a8170;
+
+  --accent: #ece5d6;
+  --accent-foreground: #26221b;
+
+  --destructive: #b3502a;
+
+  --border: #d8d0bf;
+  --input: #d8d0bf;
+  --ring: #c2761f;
+
+  /* domain tokens remapped to the paper/amber instrument palette */
+  --blood: #c2761f;
+  --gold: #9a5a13;
+  --steel: #5a6b7a;
+  --panel: #efe9dc;
+  --panel-line: #d8d0bf;
+  --ok: #5b7c4d;
+  --warn: #9a5a13;
+}
+
+/* In the ledger theme, drop the gothic serif for a clean instrument look */
+.ledger .heading-track {
+  font-family: var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
 @layer base {
   * {
     @apply border-border;
