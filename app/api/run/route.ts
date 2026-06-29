@@ -18,8 +18,9 @@ import { getRun, type Run } from "@/lib/oracle-data"
 export const dynamic = "force-dynamic"
 
 async function buildRun(query: string): Promise<Run> {
-  // TODO(backend): run the real loop here — literature → predict → run → verify.
-  // For now we ignore `query` and return the embedded fixture.
+  // Serves the backend exporter's real run via getRun() (lib/run.data.json,
+  // produced by lucky-loop scripts/export_run.py). `query` is accepted for the
+  // future live loop but ignored while we serve a precomputed real run.
   void query
   return getRun()
 }
