@@ -153,7 +153,7 @@ const RUN: Run = {
       speak: "Extracting structured claims and baselines.",
       log: [
         { tag: "EXTRACT", text: "87 claims · 31 with metrics" },
-        { tag: "EXTRACT", text: "baseline acc ~0.95 on breast_cancer" },
+        { tag: "EXTRACT", text: "dataset selected: eeg_eye_state (OpenML)" },
       ],
     },
     {
@@ -161,10 +161,10 @@ const RUN: Run = {
       title: "PREDICT",
       detail: "Qwen-AgentWorld · before compute",
       speak:
-        "Oracle predicts logistic regression with scaling reaches accuracy zero point nine five to zero point nine seven, before any compute.",
+        "Oracle forecasts each candidate action before any compute. All eight predictions come from the real world model.",
       log: [
-        { tag: "PREDICT", text: "logreg+scale → acc 0.95–0.97 · p=0.62" },
-        { tag: "PREDICT", text: "random_forest → 0.93–0.96 · p=0.24" },
+        { tag: "PREDICT", text: "8/8 forecasts · wm_source=qwen_agentworld" },
+        { tag: "PREDICT", text: "recommendation=run · compute_waste_risk=0.0" },
       ],
     },
     {
@@ -172,11 +172,11 @@ const RUN: Run = {
       title: "RUN EXPERIMENT",
       detail: "real sklearn · 5-fold CV",
       speak:
-        "Running the real experiment. Logistic regression scaled scores zero point nine seven nine. Prophecy fulfilled.",
+        "Running the real experiment across four model families. Random forest leads at zero point nine two three balanced accuracy.",
       log: [
-        { tag: "RUN", text: "sklearn fit · StandardScaler + LogReg" },
-        { tag: "RUN", text: "logreg 0.951 → scaled 0.979 (+0.028)", tone: "ok" },
-        { tag: "RUN", text: "tune C=1.0 → 0.986 (+0.007)", tone: "ok" },
+        { tag: "RUN", text: "sklearn fit · eeg_eye_state" },
+        { tag: "RUN", text: "randomforestclassifier 0.9229 (best)", tone: "ok" },
+        { tag: "RUN", text: "gradientboosting 0.8016 · logreg 0.5711 · svc 0.5554" },
       ],
     },
     {
@@ -186,7 +186,7 @@ const RUN: Run = {
       speak:
         "Verifier compares effect to seed noise. The effect is ten point seven times the noise — stable across seeds.",
       log: [
-        { tag: "CROSS", text: "effect=0.028 vs seed_noise=0.0026" },
+        { tag: "CROSS", text: "effect=0.1213 vs seed_noise=0.0113" },
         { tag: "CROSS", text: "effect/noise = 10.7 — survives reshuffling", tone: "ok" },
       ],
     },
@@ -195,7 +195,7 @@ const RUN: Run = {
       title: "REPORT",
       detail: "verdict + provenance",
       speak:
-        "Verdict: claim confirmed. Scaling helps, and the effect survives reshuffling. Earlier, three false positives were caught and killed.",
+        "Verdict: claim confirmed. The effect clears seed noise and survives reshuffling. Earlier, three false positives were caught and killed.",
       log: [
         { tag: "VERDICT", text: "CLAIM CONFIRMED — effect 10.7× seed noise", tone: "ok" },
         { tag: "GUARD", text: "3 false positives killed earlier (incl. +98.7% mirage)", tone: "alert" },
@@ -208,11 +208,11 @@ const RUN: Run = {
     title: "CLAIM CONFIRMED",
     titleLab: "SIGNIFICANT EFFECT",
     reason:
-      "Feature scaling robustly improves logistic regression on breast_cancer. The effect is 10.7× the across-seed noise — it survives reshuffling.",
+      "The measured effect is 10.7× the across-seed noise — it survives reshuffling. One claim survived the gate.",
     reasonLab:
-      "Δacc = 0.028 with across-seed std = 0.0026 (effect/noise ≈ 10.7). The improvement is stable across seeds, so the scaling claim is supported.",
-    effect: 0.028,
-    noise: 0.0026,
+      "effect = 0.1213 with seed_noise = 0.0113 (effect/noise ≈ 10.7). The effect is stable across seeds, so the claim is supported.",
+    effect: 0.1213,
+    noise: 0.0113,
   },
   papers: [
     {
@@ -257,16 +257,17 @@ const RUN: Run = {
     { time: "13:47:16", source: "arXiv:2408.06292", event: "Extracted 24 claims" },
     { time: "13:47:14", source: "arXiv:2501.04227", event: "Extracted 19 claims" },
     { time: "13:47:12", source: "arXiv:2410.07095", event: "Extracted 13 claims" },
-    { time: "13:47:10", source: "sklearn:breast_cancer", event: "Loaded 569×30" },
+    { time: "13:47:10", source: "openml:eeg_eye_state", event: "Loaded 14980×14" },
   ],
   diffs: [
-    { step: "logreg (raw)", before: 0.951, after: 0.951, delta: 0.0 },
-    { step: "+ StandardScaler", before: 0.951, after: 0.979, delta: 0.028 },
-    { step: "tune C=1.0", before: 0.979, after: 0.986, delta: 0.007 },
+    { step: "gradientboostingclassifier", before: 0.8016, after: 0.8016, delta: 0.0 },
+    { step: "logisticregression", before: 0.8016, after: 0.5711, delta: -0.2305 },
+    { step: "randomforestclassifier", before: 0.5711, after: 0.9229, delta: 0.3518 },
+    { step: "svc", before: 0.9229, after: 0.5554, delta: -0.3676 },
   ],
   findings: [
     { stat: "1 claim", label: "verified end-to-end on a real AMD MI300X GPU — the loop runs autonomously" },
-    { stat: "10.7×", label: "effect-to-noise on the confirmed scaling claim — it survives reshuffling" },
+    { stat: "10.7×", label: "effect-to-noise on the one verified claim (M1) — it survives reshuffling" },
     { stat: "no benefit", label: "across 2 controlled ablations the world model adds no measurable value over trivial heuristics" },
     { stat: "3 killed", label: "false positives the verifier caught in our favor, incl. a +98.7% result that did not reproduce" },
   ],
