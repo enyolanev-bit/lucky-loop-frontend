@@ -17,7 +17,13 @@
   .bar{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:18px 24px;
        font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
   .bar a{color:var(--accent);text-decoration:none}
+  .bar-right{display:flex;gap:18px;align-items:center}
+  .lang-switch button{background:none;border:none;padding:2px;cursor:pointer;font:inherit;color:var(--mut);letter-spacing:inherit;text-transform:inherit;transition:color .15s}
+  .lang-switch button:hover{color:var(--ink)}
+  .lang-switch button.active{color:var(--accent)}
+  .lang-switch .sep{padding:0 4px;color:var(--line)}
   main{max-width:820px;margin:0 auto;padding:8px 24px 80px}
+  main [data-lang]:not(.active){display:none}
   h1{font-size:30px;line-height:1.2;margin:32px 0 8px;letter-spacing:-.01em}
   h2{font-size:21px;margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
   h3{font-size:17px;margin:26px 0 6px}
@@ -40,8 +46,15 @@
   footer a{color:var(--accent);text-decoration:none}
 </style></head>
 <body>
-  <div class="bar"><span>Lucky Loop · Paper</span><a href="./">← live demo</a></div>
-  <main><h1 id="when-does-a-language-world-model-help-autonomous-research">When Does a Language World Model Help Autonomous Research?</h1>
+  <div class="bar"><span>Lucky Loop · Paper</span>
+    <span class="bar-right">
+      <span class="lang-switch"><button id="btn-en" class="active" onclick="setLang('en')">EN</button><span class="sep">/</span><button id="btn-fr" onclick="setLang('fr')">FR</button></span>
+      <a href="./">← live demo</a>
+    </span>
+  </div>
+  <main>
+  <div data-lang="en" class="active">
+<h1 id="when-does-a-language-world-model-help-autonomous-research">When Does a Language World Model Help Autonomous Research?</h1>
 <h3 id="a-controlled-negative-result-on-tabular-ml-and-a-pipeline-that-caught-its-own-false-positives">A controlled negative result on tabular ML — and a pipeline that caught its own false positives</h3>
 <p><strong>Team Pegasus</strong> — Nevil Enyola, Icham, and collaborators
 <em>Paris Research Hackathon (TUM.ai × Iterate), Track 3 — Autonomous AI Research Agent · June 2026</em></p>
@@ -188,8 +201,9 @@
 <p>Had we shipped the +98.7%, we would have published exactly the overconfident, noise-as-signal claim the system exists to prevent. <strong>The verifier stopped its own builders.</strong> That is the contribution we trust most.</p>
 <h2 id="7-limitations">7. Limitations</h2>
 <ul>
-<li><strong>Tabular sklearn tasks only.</strong> The null may not transfer to open-ended, high-variance, or expensive research tasks where structured forecasts could genuinely diverge.</li>
+<li><strong>Tabular sklearn tasks only.</strong> The null may not transfer to open-ended, high-variance, or expensive research tasks where structured forecasts could genuinely diverge. Foresight also had little to buy here: each experiment costs milliseconds, and the value of predicting an outcome should scale with the cost of obtaining it.</li>
 <li><strong>Baselines.</strong> A1's OFF arm is a heuristic stub; A2's strongest baseline (cheapest-first) is itself trivial — the honest reading is "the world model does not beat trivial heuristics here," not "world models are useless."</li>
+<li><strong>Relation to the world-model research program.</strong> Our result does not contradict the case for world models in perception and robotics. The failure mode we observed — the structured signal collapsing to a constant — is precisely the absence of calibrated, decision-relevant uncertainty ("knowing when it doesn't know") that latent world-model research identifies as the core capability to build. The null is a data point for that program, not a refutation of it.</li>
 <li><strong>Scale / variance.</strong> n=3 (A1), single split per dataset (A2), low-temperature stochastic predictions. Reproducibility commands are emitted per run.</li>
 <li><strong>Forecast use.</strong> We tested decision-gating and accuracy-ranking; other uses (failure prediction, early-stopping, multi-step planning) are untested.</li>
 </ul>
@@ -204,6 +218,188 @@
 <li>World model: Qwen-AgentWorld-35B-A3B, vLLM on AMD MI300X (ROCm).</li>
 </ul>
 <h3 id="references">References</h3>
-<p>Verified arXiv identifiers, by section. Agents: AI Scientist v1 [2408.06292] / v2 [2504.08066], Agent Laboratory [2501.04227], RD-Agent [2505.14738], Curie [2502.16069], MLE-bench [2410.07095], PaperBench [2504.01848], RE-Bench [2411.15114], CORE-Bench [2409.11363], POPPER [2502.09858], implementation-capability critique [2506.01372]. Selection/surrogates: BO [1206.2944], Hyperband [1603.06560], BOHB [1807.01774], FABOLAS [1605.07079], CAGES [2405.07760], LLAMBO [2402.03921], OPRO [2309.03409]. Outcome prediction: Wen et al. [2506.00794], FOREAGENT [2601.05930]. World models: Qwen-AgentWorld [2606.24597]. Reproducibility: [1711.10337], [1709.06560], [1707.09861], [2103.03098], claim verification [2408.14317]. Calibration: [1706.04599], [1812.05720], [2303.08774], [2506.18998].</p></main>
+<p>Verified arXiv identifiers, by section. Agents: AI Scientist v1 [2408.06292] / v2 [2504.08066], Agent Laboratory [2501.04227], RD-Agent [2505.14738], Curie [2502.16069], MLE-bench [2410.07095], PaperBench [2504.01848], RE-Bench [2411.15114], CORE-Bench [2409.11363], POPPER [2502.09858], implementation-capability critique [2506.01372]. Selection/surrogates: BO [1206.2944], Hyperband [1603.06560], BOHB [1807.01774], FABOLAS [1605.07079], CAGES [2405.07760], LLAMBO [2402.03921], OPRO [2309.03409]. Outcome prediction: Wen et al. [2506.00794], FOREAGENT [2601.05930]. World models: Qwen-AgentWorld [2606.24597]. Reproducibility: [1711.10337], [1709.06560], [1707.09861], [2103.03098], claim verification [2408.14317]. Calibration: [1706.04599], [1812.05720], [2303.08774], [2506.18998].</p>
+  </div>
+  <div data-lang="fr">
+<h1 id="quand-un-language-world-model-aide-t-il-la-recherche-autonome">Quand un language world model aide-t-il la recherche autonome ?</h1>
+<h3 id="un-resultat-negatif-controle-sur-du-ml-tabulaire">Un résultat négatif contrôlé sur du ML tabulaire — et un pipeline qui a intercepté ses propres faux positifs</h3>
+<p><strong>Team Pegasus</strong> — Nevil Enyola, Icham et collaborateurs
+<em>Paris Research Hackathon (TUM.ai × Iterate), Track 3 — Autonomous AI Research Agent · juin 2026</em></p>
+<hr />
+<h2 id="resume">Résumé</h2>
+<p>Nous avons construit <strong>Lucky Loop</strong>, un agent de recherche autonome qui exécute la boucle complète — revue de littérature, sélection de dataset, génération de code, exécution réelle et vérification des conclusions — et ajoute deux idées à la recette standard de l'agent-scientifique : (1) <strong>predict-before-compute</strong>, un <em>language world model</em> pré-entraîné (Qwen-AgentWorld-35B-A3B, servi sur un AMD MI300X) prédit le résultat d'une expérience avant de la lancer ; et (2) <strong>verify-before-claim</strong>, une porte déterministe effet-contre-bruit et un <em>claim ledger</em> appliqué par la machine qui n'admet une conclusion que lorsque l'effet mesuré dépasse le bruit de seed estimé.</p>
+<p>Le système fonctionne de bout en bout : dans un run réel, il a sélectionné un dataset de façon autonome, passé en revue la littérature arXiv, généré et exécuté du code sur plusieurs familles de modèles, et le verifier a confirmé une seule conclusion (ratio effet/bruit de 10,7). Nous avons ensuite posé la question scientifique qui nous importait vraiment : <strong>le language world model améliore-t-il la boucle de recherche ?</strong> Dans deux ablations contrôlées (une ablation décisionnelle sur trois études et une ablation d'ordonnancement d'expériences à 16 candidats × 6 datasets), la réponse sur du ML tabulaire est : <strong>aucun bénéfice mesurable par rapport à des heuristiques triviales</strong>. Un gain apparent de +98,7 % de compute s'est évaporé sous vérification : il ne se reproduisait pas d'un appel à l'autre du modèle stochastique, et une baseline d'une ligne de code (« cheapest-first ») a battu le world model sur 5 datasets sur 6. Nous le rapportons honnêtement. L'artefact le plus utile du projet est que <strong>notre propre pipeline verify-before-claim a intercepté trois faux positifs qui allaient dans notre sens</strong> — la démonstration la plus claire possible de la thèse qu'il était censé tester.</p>
+<hr />
+<h2 id="1-introduction-fr">1. Introduction</h2>
+<p>Les agents de recherche autonomes (Sakana AI Scientist, RD-Agent, Agent Laboratory) savent désormais proposer des idées, écrire du code et rédiger des papers. Le goulot d'étranglement reconnu n'est <strong>pas la génération d'idées mais la vérification</strong> : « AI Scientists Fail Without Strong Implementation Capability » [2506.01372]. Deux réponses existent, isolément. Une première ligne <em>prédit avant de calculer</em> — modèles surrogates (optimisation bayésienne ; surrogates LLM comme LLAMBO [2402.03921]) ou prédicteurs de résultats (Wen et al. [2506.00794], FOREAGENT [2601.05930]) — pour bien dépenser le compute. Une seconde ligne <em>vérifie après avoir calculé</em> — portes déterministes ancrées dans la vérité terrain (POPPER [2502.09858] ; benchmarks hors-ligne comme MLE-bench [2410.07095], CORE-Bench [2409.11363]).</p>
+<p><strong>Lucky Loop fusionne les deux dans une seule boucle vivante</strong> : un language world model prédit le résultat, mais la prédiction n'est jamais la décision — elle est gardée par un verifier qui exécute le vrai code et n'admet une conclusion que sur des critères effet-contre-bruit. Aucun système public ne combine une prédiction pré-compute par language world model avec une porte de claims effet-contre-bruit dans la boucle.</p>
+<p>Construire le système est une contribution. L'autre est de <strong>mesurer si le world model mérite réellement sa place</strong> — et de rapporter le résultat, quel qu'il soit.</p>
+<h2 id="2-travaux-connexes">2. Travaux connexes</h2>
+<p><strong>Agents de recherche autonomes (ce que nous étendons).</strong> La vérification y est post-hoc : LLM-relecteur de prose (Sakana v1 [2408.06292] / v2 [2504.08066], Agent Laboratory [2501.04227]) ; retour d'exécution sans porte de claims (RD-Agent [2505.14738], Curie [2502.16069]) ; benchmarks vérité-terrain hors-ligne qui notent <em>après la boucle</em> (PaperBench [2504.01848], RE-Bench [2411.15114]). Le plus proche, <strong>POPPER</strong> [2502.09858], ajoute un contrôle déterministe de l'erreur de type I mais n'a pas d'étape de prédiction pré-compute.</p>
+<p><strong>Sélection d'expériences / surrogates LLM (predict-before-compute).</strong> Le schéma classique surrogate-puis-sélection : BO [1206.2944], Hyperband [1603.06560], BOHB [1807.01774] ; variantes cost-aware FABOLAS [1605.07079], CAGES [2405.07760]. LLM-comme-surrogate : LLAMBO [2402.03921], OPRO [2309.03409]. Nous remplaçons le surrogate ajusté à la tâche par un <em>language world model pré-entraîné zero-shot</em>, ce qui supprime le cold-start mais perd l'incertitude calibrée — d'où la nécessité d'un verifier.</p>
+<p><strong>Prédire les résultats d'expériences (antécédents directs).</strong> Wen et al. [2506.00794] prédisent quelle idée gagne ; FOREAGENT [2601.05930] prédit les résultats d'agents ML pour éviter des exécutions. Les deux traitent la prédiction <em>comme la décision</em>. Nous en faisons un pré-filtre spéculatif <strong>gardé par l'exécution réelle</strong>.</p>
+<p><strong>Verify-before-claim (le fondement de la porte).</strong> Reproductibilité et rigueur effet-contre-bruit : « Are GANs Created Equal? » [1711.10337], « Deep RL That Matters » [1709.06560], Reimers-Gurevych [1707.09861], Bouthillier [2103.03098] ; structure de vérification de claims [2408.14317]. Nous déplaçons cette discipline humaine et post-hoc <em>dans la boucle</em>, sous forme de porte déterministe.</p>
+<p><strong>Pourquoi la confiance n'est pas la porte (calibration).</strong> Les réseaux profonds sont systématiquement surconfiants [1706.04599], arbitrairement confiants loin des données d'entraînement [1812.05720], et le RLHF dégrade la calibration [2303.08774] ; la mémorisation gonfle la connaissance de soi [2506.18998]. La surconfiance se concentre exactement sur les entrées inconnues qui comptent le plus → <strong>nous vérifions, nous ne faisons pas confiance.</strong> Ce principe a fini par s'appliquer à nos propres résultats (§6).</p>
+<h2 id="3-systeme">3. Système</h2>
+<p>Lucky Loop exécute une boucle par étapes sur une question de recherche :</p>
+<ol>
+<li><strong>Revue de littérature</strong> — métadonnées/abstracts arXiv + notes curées alimentent une passe related-work domaine/méthode et une liste de gaps.</li>
+<li><strong>Sélection de dataset</strong> — découverte sur Hugging Face / OpenML avec justification enregistrée.</li>
+<li><strong>Génération de protocole</strong> — un protocole falsifiable (hypothèse, condition de falsification, variables contrôlées, seeds, métrique primaire).</li>
+<li><strong>Génération de code → validation statique → dry-run sandboxé → exécution réelle.</strong></li>
+<li><strong>Vérification</strong> — chaque conclusion candidate entre dans un <strong>claim ledger</strong> : <code>claim → evidence_ids → metrics(effect_size, seed_noise, effect_to_noise_ratio) → verdict</code>. Une conclusion n'est <code>supported</code> que si l'effet mesuré dépasse le bruit de seed estimé d'un seuil ; sinon elle est <code>blocked</code>.</li>
+</ol>
+<p><strong>Le world model (predict-before-compute).</strong> Avant chaque action de labo, Qwen-AgentWorld est interrogé pour une prédiction structurée <code>(recommendation, compute_waste_risk, value_of_information)</code>. Quand le modèle ou le simulateur est indisponible, un stub heuristique déterministe prend le relais. La prédiction informe la sélection d'action mais <strong>ne passe jamais au-dessus du verifier</strong> : la preuve scientifique ne vient que du code exécuté.</p>
+<p><strong>Serving.</strong> Qwen-AgentWorld-35B-A3B tourne sous vLLM sur un AMD MI300X (ROCm), endpoint compatible OpenAI. Tous les appels au world model dans ce paper touchent le vrai modèle, sauf mention contraire.</p>
+<h2 id="4-dispositif-experimental">4. Dispositif expérimental</h2>
+<p>Nous isolons une seule question : <strong>le world model change-t-il ce que fait la boucle, ou fait-il mieux qu'une heuristique triviale ?</strong></p>
+<ul>
+<li><strong>M1 (la boucle tourne-t-elle pour de vrai ?).</strong> Une question ouverte, vrai Qwen requis (<code>require_qwen=true</code>), budget 6.</li>
+<li><strong>A1 (ablation décisionnelle).</strong> Trois études à dataset fixe, planner déterministe, pas d'agent scientifique (élimine les facteurs confondants choix-de-dataset et texte-LLM). La <em>seule</em> variable est le world model : <strong>ON</strong> = vrai Qwen (<code>wm_source=qwen_agentworld</code>) vs <strong>OFF</strong> = fallback heuristique (<code>wm_source=plumbing_not_called</code>). n=3 par bras.</li>
+<li><strong>A2 (ablation d'ordonnancement d'expériences, grand espace de candidats).</strong> 16 candidats modèle/hyperparamètres (coût et accuracy variés tous deux) × 6 datasets (breast_cancer, wine, digits, iris, deux synthétiques). Le world model prédit l'accuracy de chaque candidat ; nous ordonnons les candidats selon la prédiction et mesurons le <strong>compute-to-best</strong> (temps d'exécution jusqu'à atteindre le meilleur modèle) contre des baselines.</li>
+</ul>
+<h2 id="5-resultats">5. Résultats</h2>
+<h3 id="51-la-boucle-tourne-de-bout-en-bout-m1">5.1 La boucle tourne de bout en bout (M1)</h3>
+<p>Question : <em>« Le feature scaling améliore-t-il l'accuracy de la régression logistique sur breast_cancer ? »</em> L'agent a sélectionné le dataset, exécuté la passe de littérature, généré et exécuté un protocole sur quatre familles de modèles (seeds 42/52/62/72/82), et le verifier a rendu <strong>une seule conclusion <code>supported</code></strong> : effect_size <strong>0,121</strong>, seed_noise <strong>0,011</strong>, <strong>ratio effet/bruit 10,7</strong>. Les <strong>8/8</strong> prédictions du world model venaient du vrai Qwen (<code>qwen_agentworld</code>, 0 fallback). Le cycle Track-3 complet — revue → code → analyse → rapport vérifié — est démontré sur du vrai hardware.</p>
+<p><strong>Premier signal du null :</strong> les 8 prédictions du vrai Qwen ont retourné la même <code>recommendation = run</code> structurée. Même en tournant pour de vrai, le signal <em>décisionnel</em> du world model n'a jamais divergé de l'heuristique.</p>
+<h3 id="52-ablation-decisionnelle-null-a1">5.2 Ablation décisionnelle : NULL (A1)</h3>
+<table>
+<thead>
+<tr>
+<th>Étude</th>
+<th>exp_runs ON/OFF</th>
+<th>supported ON/OFF</th>
+<th>blocked ON/OFF</th>
+<th>compute économisé par le WM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>leakage_trap</td>
+<td>4 / 4</td>
+<td>0 / 0</td>
+<td>2 / 2</td>
+<td><strong>0,0</strong></td>
+</tr>
+<tr>
+<td>seed_variance_claim</td>
+<td>3 / 3</td>
+<td>0 / 0</td>
+<td>4 / 4</td>
+<td><strong>0,0</strong></td>
+</tr>
+<tr>
+<td>split_validity_sensor</td>
+<td>4 / 4</td>
+<td>2 / 2</td>
+<td>3 / 3</td>
+<td><strong>0,0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Chaque décision et chaque verdict de claim est <strong>identique</strong> avec le vrai world model et avec l'heuristique. La seule différence non nulle est du jitter de runtime (±0,01–0,10 s, signe incohérent). Le signal structuré du vrai Qwen s'effondre sur ces tâches vers le même <code>recommendation=run, compute_waste_risk=0.0, value_of_information=0.5</code> que le stub. <strong>Aucun effet mesurable.</strong></p>
+<h3 id="53-ablation-dordonnancement-un-gain-apparent-qui-na-pas-survecu-a-la-verification-a2">5.3 Ablation d'ordonnancement : un gain apparent qui n'a pas survécu à la vérification (A2)</h3>
+<p>Un premier run suggérait qu'ordonner selon l'accuracy prédite par Qwen économisait <strong>+98,7 %</strong> de compute vs aléatoire sur les datasets réels. Sous examen, cela s'est effondré :</p>
+<figure style="margin:24px 0;border:1px solid var(--line);background:var(--code);padding:16px">
+  <img src="fig-wm-vs-baseline.png" alt="World model contre une baseline cheapest-first d'une ligne : compute économisé par dataset, négatif sur 5 sur 6" style="display:block;width:100%;max-width:760px;margin:0 auto;height:auto">
+  <figcaption style="margin-top:12px;font-size:13px;color:var(--mut);text-align:center;font-family:ui-monospace,Menlo,monospace">Fig. — ordonnancement world model vs une baseline « cheapest-first » d'une ligne. Négatif = le world model dépense plus de compute. Battu sur 5 datasets sur 6.</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>dataset</th>
+<th>vs aléatoire</th>
+<th>vs cheapest-first</th>
+<th>cost-aware vs cheapest-first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>breast_cancer</td>
+<td>−135 % (run 1 : +98,7 %)</td>
+<td>−8727 %</td>
+<td>+0,0 %</td>
+</tr>
+<tr>
+<td>wine</td>
+<td>+96 %</td>
+<td>−168 %</td>
+<td>+0,0 %</td>
+</tr>
+<tr>
+<td>digits</td>
+<td>+99 %</td>
+<td>+57 %</td>
+<td>+0,0 %</td>
+</tr>
+<tr>
+<td>iris</td>
+<td>+83 %</td>
+<td>−8 %</td>
+<td>+0,0 %</td>
+</tr>
+<tr>
+<td>synth_easy</td>
+<td>−85 %</td>
+<td>−3969 %</td>
+<td>+0,0 %</td>
+</tr>
+<tr>
+<td>synth_hard</td>
+<td>−100 %</td>
+<td>−2288 %</td>
+<td>+0,0 %</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Non reproductible.</strong> breast_cancer est passé de +98,7 % à −135 % entre deux runs — les prédictions de Qwen varient d'un appel à l'autre (temp 0,2), donc le « gain » était du bruit d'échantillonnage.</li>
+<li><strong>Battu par une ligne de code.</strong> Une heuristique triviale <em>cheapest-first</em> (lancer d'abord le candidat le moins cher) a battu l'ordonnancement du world model sur 5 datasets sur 6.</li>
+<li><strong>Le terme de coût fait tout le travail.</strong> Rendre le classement cost-aware (accuracy-prédite-par-unité-de-coût) donne <strong>+0,0 %</strong> partout par rapport à cheapest-first — il dégénère <em>en</em> cheapest-first. Le world model n'apporte rien que l'heuristique de coût n'ait déjà.</li>
+</ol>
+<p><strong>Conclusion.</strong> Sur du ML tabulaire, le language world model n'améliore pas la sélection d'expériences par rapport à des heuristiques triviales — résultat robuste sur les deux ablations.</p>
+<h2 id="6-le-resultat-derriere-le-resultat">6. Le résultat derrière le résultat : verify-before-claim, appliqué à nous-mêmes</h2>
+<p>La thèse du projet est que les modèles sont surconfiants sur ce qui <em>semble</em> bon et doivent être vérifiés, pas crus sur parole. En une journée de travail, notre propre pipeline a intercepté <strong>trois faux positifs, tous en notre faveur</strong> :</p>
+<ol>
+<li><strong>Pilote confondu</strong> — l'agent autonome a choisi des <em>datasets différents</em> par bras pour la même question ; l'effet world-model était inséparable du changement de dataset → corrigé avec le chemin contrôlé à dataset fixe.</li>
+<li><strong>Analyseur auto-illusionné</strong> — notre analyseur d'ablation rapportait « EFFECT MEASURED » sur du jitter de runtime alors que toutes les métriques de décision étaient identiques → signalé et corrigé.</li>
+<li><strong>Le mirage des +98,7 %</strong> — un chiffre-titre excitant, non reproductible et battu par une baseline d'une ligne → tué avant publication.</li>
+</ol>
+<p>Si nous avions publié les +98,7 %, nous aurions publié exactement la conclusion surconfiante, du bruit pris pour du signal, que le système existe pour empêcher. <strong>Le verifier a arrêté ses propres constructeurs.</strong> C'est la contribution en laquelle nous avons le plus confiance.</p>
+<h2 id="7-limites">7. Limites</h2>
+<ul>
+<li><strong>Tâches sklearn tabulaires uniquement.</strong> Le null pourrait ne pas se transférer à des tâches de recherche ouvertes, à forte variance ou coûteuses, où des prédictions structurées pourraient réellement diverger. La prévoyance avait d'ailleurs peu à acheter ici : chaque expérience coûte des millisecondes, et la valeur de prédire un résultat devrait croître avec le coût de son obtention.</li>
+<li><strong>Baselines.</strong> Le bras OFF de A1 est un stub heuristique ; la baseline la plus forte de A2 (cheapest-first) est elle-même triviale — la lecture honnête est « le world model ne bat pas des heuristiques triviales ici », pas « les world models sont inutiles ».</li>
+<li><strong>Relation au programme de recherche world-models.</strong> Notre résultat ne contredit pas les arguments en faveur des world models pour la perception et la robotique. Le mode de défaillance observé — le signal structuré qui s'effondre en constante — est précisément l'absence de l'incertitude calibrée et pertinente pour la décision (« savoir quand on ne sait pas ») que la recherche sur les world models latents identifie comme la capacité centrale à construire. Le null est un point de données pour ce programme, pas une réfutation.</li>
+<li><strong>Échelle / variance.</strong> n=3 (A1), un seul split par dataset (A2), prédictions stochastiques à basse température. Les commandes de reproduction sont émises pour chaque run.</li>
+<li><strong>Usage de la prédiction.</strong> Nous avons testé le gating de décision et le classement par accuracy ; d'autres usages (prédiction d'échec, early-stopping, planification multi-étapes) restent non testés.</li>
+</ul>
+<h2 id="8-conclusion-fr">8. Conclusion</h2>
+<p>Nous avons construit un agent de recherche autonome fonctionnel qui fusionne prédiction pré-compute par language world model et verifier effet-contre-bruit dans la boucle, et nous avons mesuré le world model honnêtement. Sur du ML tabulaire, il n'ajoute aucune valeur décisionnelle par rapport à des heuristiques triviales — un résultat négatif contrôlé. Plus important : la machinerie de vérification a intercepté trois faux positifs produits par ses propres auteurs, dont un chiffre-titre que nous voulions croire. <strong>Quand un language world model aide-t-il la recherche autonome ? Sur ces tâches, pas encore — et la discipline qui nous permet de le dire est le vrai système.</strong></p>
+<hr />
+<h3 id="artefacts-reproductibles">Artefacts (reproductibles)</h3>
+<ul>
+<li>Workspace M1 : <code>reports/lab/open-does-feature-scaling-improve-logistic-regression-accuracy-on-breast-canc/</code> (notebook, prédictions, claim ledger, rapport final).</li>
+<li>A1 : <code>reports/lab_ablations/&lt;study&gt;/{on,off}_run*/</code> + <code>analysis.json</code> par étude.</li>
+<li>A2 : <code>experiments/wm_guidance_bigspace.py</code>, <code>reports/wm_guidance_bigspace.json</code>.</li>
+<li>World model : Qwen-AgentWorld-35B-A3B, vLLM sur AMD MI300X (ROCm).</li>
+</ul>
+<h3 id="references-fr">Références</h3>
+<p>Identifiants arXiv vérifiés, par section. Agents : AI Scientist v1 [2408.06292] / v2 [2504.08066], Agent Laboratory [2501.04227], RD-Agent [2505.14738], Curie [2502.16069], MLE-bench [2410.07095], PaperBench [2504.01848], RE-Bench [2411.15114], CORE-Bench [2409.11363], POPPER [2502.09858], critique implementation-capability [2506.01372]. Sélection/surrogates : BO [1206.2944], Hyperband [1603.06560], BOHB [1807.01774], FABOLAS [1605.07079], CAGES [2405.07760], LLAMBO [2402.03921], OPRO [2309.03409]. Prédiction de résultats : Wen et al. [2506.00794], FOREAGENT [2601.05930]. World models : Qwen-AgentWorld [2606.24597]. Reproductibilité : [1711.10337], [1709.06560], [1707.09861], [2103.03098], vérification de claims [2408.14317]. Calibration : [1706.04599], [1812.05720], [2303.08774], [2506.18998].</p>
+  </div>
+  </main>
   <footer>Predict before compute · Verify before claim — <a href="./">live demo</a></footer>
+  <script>
+    function setLang(l){
+      document.querySelectorAll('main [data-lang]').forEach(function(e){e.classList.toggle('active',e.getAttribute('data-lang')===l)});
+      document.getElementById('btn-en').classList.toggle('active',l==='en');
+      document.getElementById('btn-fr').classList.toggle('active',l==='fr');
+      document.documentElement.lang=l;
+      try{localStorage.setItem('paper-lang',l)}catch(e){}
+    }
+    try{
+      var saved=localStorage.getItem('paper-lang');
+      if(saved==='fr'||(saved===null&&(navigator.language||'').slice(0,2)==='fr'))setLang('fr');
+    }catch(e){}
+  </script>
 </body></html>
